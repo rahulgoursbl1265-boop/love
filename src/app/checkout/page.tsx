@@ -3,7 +3,6 @@
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from "@/hooks/use-toast";
@@ -12,19 +11,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from '@/components/ui/input';
 
 const checkoutSchema = z.object({
-  email: z.string().email(),
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  address: z.string().min(1, "Address is required"),
-  city: z.string().min(1, "City is required"),
-  zip: z.string().min(1, "ZIP code is required"),
-  country: z.string().min(1, "Country is required"),
-  cardName: z.string().min(1, "Name on card is required"),
-  cardNumber: z.string().regex(/^\d{16}$/, "Card number must be 16 digits"),
-  cardExpiry: z.string().regex(/^(0[1-9]|1[0-2])\/\d{2}$/, "Expiry must be MM/YY"),
-  cardCVC: z.string().regex(/^\d{3}$/, "CVC must be 3 digits"),
+  paymentMethod: z.enum(["cod", "upi", "credit"], {
+    required_error: "You need to select a payment method.",
+  }),
+  upiId: z.string().optional(),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -36,19 +30,6 @@ export default function CheckoutPage() {
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: {
-      email: "",
-      firstName: "",
-      lastName: "",
-      address: "",
-      city: "",
-      zip: "",
-      country: "",
-      cardName: "",
-      cardNumber: "",
-      cardExpiry: "",
-      cardCVC: "",
-    },
   });
 
   const onSubmit = (data: CheckoutFormValues) => {
@@ -60,6 +41,8 @@ export default function CheckoutPage() {
     clearCart();
     router.push('/');
   };
+  
+  const paymentMethod = form.watch("paymentMethod");
 
   if (cartItems.length === 0) {
     return (
@@ -81,93 +64,66 @@ export default function CheckoutPage() {
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>Shipping Information</CardTitle>
+                <CardTitle>Payment Method</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <FormField control={form.control} name="email" render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Email</FormLabel>
-                    <FormControl><Input placeholder="you@example.com" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="firstName" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>First Name</FormLabel>
-                    <FormControl><Input placeholder="John" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="lastName" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Last Name</FormLabel>
-                    <FormControl><Input placeholder="Doe" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="address" render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Address</FormLabel>
-                    <FormControl><Input placeholder="123 Main St" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="city" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>City</FormLabel>
-                    <FormControl><Input placeholder="Anytown" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="zip" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ZIP Code</FormLabel>
-                    <FormControl><Input placeholder="12345" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="country" render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Country</FormLabel>
-                    <FormControl><Input placeholder="United States" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-              </CardContent>
-            </Card>
-            <Card className="mt-8">
-              <CardHeader>
-                <CardTitle>Payment Details (mock)</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <FormField control={form.control} name="cardName" render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Name on Card</FormLabel>
-                    <FormControl><Input placeholder="John M Doe" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="cardNumber" render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
-                    <FormLabel>Card Number</FormLabel>
-                    <FormControl><Input placeholder="0000 0000 0000 0000" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="cardExpiry" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Expiry (MM/YY)</FormLabel>
-                    <FormControl><Input placeholder="MM/YY" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="cardCVC" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>CVC</FormLabel>
-                    <FormControl><Input placeholder="123" {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
+              <CardContent>
+                <FormField
+                  control={form.control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <FormItem className="space-y-4">
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-2"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                              <RadioGroupItem value="cod" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Cash on Delivery
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                              <RadioGroupItem value="upi" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              UPI
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
+                            <FormControl>
+                              <RadioGroupItem value="credit" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Credit Account
+                            </FormLabel>
+                          </FormItem>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 {paymentMethod === 'upi' && (
+                  <FormField
+                    control={form.control}
+                    name="upiId"
+                    rules={{ required: 'UPI ID is required' }}
+                    render={({ field }) => (
+                      <FormItem className="mt-4">
+                        <FormLabel>UPI ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="yourname@bank" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
               </CardContent>
             </Card>
           </div>
