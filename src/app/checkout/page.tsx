@@ -15,12 +15,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import type { CreditAccount } from '@/types';
+import UpiQrCode from '@/components/UpiQrCode';
 
 const checkoutSchema = z.object({
   paymentMethod: z.enum(['cod', 'upi', 'credit'], {
     required_error: 'You need to select a payment method.',
   }),
-  upiId: z.string().optional(),
 });
 
 type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -154,21 +154,14 @@ export default function CheckoutPage() {
                     </FormItem>
                   )}
                 />
-                {paymentMethod === 'upi' && (
-                  <FormField
-                    control={form.control}
-                    name="upiId"
-                    rules={{ required: 'UPI ID is required' }}
-                    render={({ field }) => (
-                      <FormItem className="mt-4">
-                        <FormLabel>UPI ID</FormLabel>
-                        <FormControl>
-                          <Input placeholder="yourname@bank" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                 {paymentMethod === 'upi' && (
+                  <div className="mt-6">
+                    <UpiQrCode
+                      upiId="Q851938713@ybl"
+                      amount={cartTotal}
+                      payeeName="Raja Kirana Store"
+                    />
+                  </div>
                 )}
               </CardContent>
             </Card>
