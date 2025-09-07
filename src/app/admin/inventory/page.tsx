@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function InventoryPage() {
   const products = getProducts();
@@ -27,7 +28,9 @@ export default function InventoryPage() {
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Inventory</CardTitle>
-        <Button>Add Product</Button>
+        <Button asChild>
+          <Link href="/admin/inventory/add">Add Product</Link>
+        </Button>
       </CardHeader>
       <CardContent>
         <Table>

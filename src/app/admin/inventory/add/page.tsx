@@ -1,0 +1,189 @@
+
+'use client';
+
+import { useState, useRef, ChangeEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2, UploadCloud, Wand2 } from 'lucide-react';
+import Image from 'next/image';
+import { generateProductDetails } from '@/ai/flows/product-generator';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const productSchema = z.object({
+  name: z.string().min(1, 'Product name is required'),
+  description: z.string().min(1, 'Description is required'),
+  category: z.string().min(1, 'Category is required'),
+  price: z.preprocess(
+    (a) => parseFloat(z.string().parse(a)),
+    z.number().positive('Price must be a positive number')
+  ),
+  quantity: z.preprocess(
+    (a) => parseInt(z.string().parse(a), 10),
+    z.number().int().min(0, 'Quantity must be 0 or more')
+  ),
+  imageDataUri: z.string().optional(),
+});
+
+type ProductFormValues = z.infer<typeof productSchema>;
+
+export default function AddProductPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const form = useForm<ProductFormValues>({
+    resolver: zodResolver(productSchema),
+    defaultValues: {
+      name: '',
+      description: '',
+      category: '',
+      price: 0,
+      quantity: 0,
+    },
+  });
+
+  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUri = e.target?.result as string;
+      setImagePreview(dataUri);
+      setIsGenerating(true);
+      form.reset({ name: '', description: '', category: '' });
+
+      try {
+        const result = await generateProductDetails({ photoDataUri: dataUri });
+        form.setValue('name', result.name);
+        form.setValue('description', result.description);
+        form.setValue('category', result.category);
+        form.setValue('imageDataUri', result.imageDataUri);
+        setImagePreview(result.imageDataUri);
+        toast({ title: 'AI Details Generated!', description: 'Product details have been filled in.' });
+      } catch (error) {
+        console.error('AI generation failed', error);
+        toast({
+          variant: 'destructive',
+          title: 'AI Generation Failed',
+          description: 'Could not generate product details. Please try again.',
+        });
+      } finally {
+        setIsGenerating(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const onSubmit = (data: ProductFormValues) => {
+    console.log('Product submitted', data);
+    // Here you would typically save the product to your database
+    toast({
+      title: 'Product Added!',
+      description: `${data.name} has been added to the inventory.`,
+    });
+    router.push('/admin/inventory');
+  };
+
+  return (
+    <form onSubmit={form.handleSubmit(onSubmit)}>
+      <Card className="max-w-4xl mx-auto">
+        <CardHeader>
+          <CardTitle>Add New Product</CardTitle>
+        </CardHeader>
+        <CardContent className="grid md:grid-cols-2 gap-8">
+          <div className="space-y-4">
+            <div
+              className="relative aspect-square w-full border-2 border-dashed border-muted-foreground/50 rounded-lg flex flex-col justify-center items-center text-center cursor-pointer hover:bg-muted/50 transition-colors"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <input type="file" ref={fileInputRef} onChange={handleImageChange} className="hidden" accept="image/*" />
+              {imagePreview ? (
+                <>
+                  <Image src={imagePreview} alt="Product preview" fill className="object-contain rounded-lg p-2" />
+                  {isGenerating && (
+                    <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center rounded-lg">
+                      <Loader2 className="h-10 w-10 text-primary-foreground animate-spin" />
+                      <p className="text-primary-foreground mt-2">AI is generating details...</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <UploadCloud className="h-12 w-12 text-muted-foreground" />
+                  <p className="mt-2 text-muted-foreground">Click or drag to upload an image</p>
+                  <p className="text-xs text-muted-foreground/80">Let AI do the heavy lifting for you!</p>
+                </>
+              )}
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+               <div>
+                <Label htmlFor="price">Price</Label>
+                <Input id="price" type="number" step="0.01" {...form.register('price')} />
+                {form.formState.errors.price && <p className="text-destructive text-sm mt-1">{form.formState.errors.price.message}</p>}
+              </div>
+              <div>
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input id="quantity" type="number" {...form.register('quantity')} />
+                {form.formState.errors.quantity && <p className="text-destructive text-sm mt-1">{form.formState.errors.quantity.message}</p>}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4">
+            {isGenerating ? (
+               <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-1/4" />
+                    <Skeleton className="h-10 w-full" />
+                  </div>
+                   <div className="space-y-2">
+                    <Skeleton className="h-4 w-1/4" />
+                    <Skeleton className="h-24 w-full" />
+                  </div>
+                   <div className="space-y-2">
+                    <Skeleton className="h-4 w-1/4" />
+                    <Skeleton className="h-10 w-1/2" />
+                  </div>
+               </div>
+            ) : (
+              <>
+                <div>
+                  <Label htmlFor="name">Product Name</Label>
+                  <Input id="name" {...form.register('name')} />
+                  {form.formState.errors.name && <p className="text-destructive text-sm mt-1">{form.formState.errors.name.message}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea id="description" {...form.register('description')} rows={5} />
+                  {form.formState.errors.description && <p className="text-destructive text-sm mt-1">{form.formState.errors.description.message}</p>}
+                </div>
+                <div>
+                  <Label htmlFor="category">Category</Label>
+                  <Input id="category" {...form.register('category')} />
+                  {form.formState.errors.category && <p className="text-destructive text-sm mt-1">{form.formState.errors.category.message}</p>}
+                </div>
+              </>
+            )}
+          </div>
+        </CardContent>
+        <CardFooter>
+          <Button type="submit" disabled={isGenerating}>
+            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+            Save Product
+          </Button>
+        </CardFooter>
+      </Card>
+    </form>
+  );
+}
