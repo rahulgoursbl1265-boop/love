@@ -13,6 +13,11 @@ import Link from 'next/link';
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   mobile: z.string().regex(/^\d{10}$/, "Please enter a valid 10-digit mobile number."),
+  pin: z.string().regex(/^\d{6}$/, "PIN must be 6 digits."),
+  confirmPin: z.string().regex(/^\d{6}$/, "PIN must be 6 digits."),
+}).refine((data) => data.pin === data.confirmPin, {
+  message: "PINs don't match",
+  path: ["confirmPin"],
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -25,12 +30,14 @@ export default function RegisterPage() {
     defaultValues: {
       name: "",
       mobile: "",
+      pin: "",
+      confirmPin: "",
     },
   });
 
   const onSubmit = (data: RegisterFormValues) => {
     console.log("Registration submitted", data);
-    // In a real app, you would register the user and likely ask them to set a PIN.
+    // In a real app, you would register the user.
     // For this example, we'll just log it and redirect to login.
     router.push('/login');
   };
@@ -42,7 +49,7 @@ export default function RegisterPage() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
               <CardTitle className="text-2xl">Register</CardTitle>
-              <CardDescription>Create your account with your name and mobile number.</CardDescription>
+              <CardDescription>Create your account to get started.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
               <FormField
@@ -66,6 +73,32 @@ export default function RegisterPage() {
                     <FormLabel>Mobile Number</FormLabel>
                     <FormControl>
                       <Input placeholder="9876543210" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="pin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>6-Digit PIN</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="******" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirm PIN</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="******" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
