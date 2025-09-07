@@ -3,7 +3,6 @@ import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import Recommendations from '@/components/Recommendations';
 import { getProducts } from '@/lib/products';
-import VideoHero from '@/components/VideoHero';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -22,8 +21,16 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-       <header className="relative bg-background">
-        <VideoHero />
+       <header className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-red-500 text-white text-center py-20 animate-gradient-bg bg-[length:200%_200%]">
+        <div className="absolute inset-0 bg-black/30 z-10" />
+        <div className="relative z-20">
+            <h1 className="text-4xl md:text-6xl font-extrabold shadow-2xl font-headline">
+            Welcome to Raja Kirana
+            </h1>
+            <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto">
+            Your one-stop shop for everything you need. Quality products, unbeatable prices.
+            </p>
+        </div>
       </header>
 
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
