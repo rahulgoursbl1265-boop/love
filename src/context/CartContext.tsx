@@ -33,16 +33,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return [...prevItems, { product, quantity }];
     });
     toast({
-      title: "Added to cart",
-      description: `${product.name} has been added to your cart.`,
+      title: "Added to cart / कार्ट में जोड़ा गया",
+      description: `${product.name} has been added to your cart. / ${product.name} आपकी कार्ट में जोड़ दिया गया है।`,
     });
   }, [toast]);
 
   const removeFromCart = useCallback((productId: string) => {
     setCartItems(prevItems => prevItems.filter(item => item.product.id !== productId));
      toast({
-      title: "Removed from cart",
-      description: `The item has been removed from your cart.`,
+      title: "Removed from cart / कार्ट से हटा दिया गया",
+      description: `The item has been removed from your cart. / आइटम आपकी कार्ट से हटा दिया गया है।`,
       variant: "destructive",
     });
   }, [toast]);

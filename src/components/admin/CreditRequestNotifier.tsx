@@ -60,23 +60,23 @@ export default function CreditRequestNotifier() {
       
       if (success) {
         toast({
-          title: 'Credit Approved',
-          description: `Credited $${currentRequest.amount.toFixed(2)} to ${currentRequest.userName}'s account.`,
+          title: 'Credit Approved / क्रेडिट स्वीकृत',
+          description: `Credited ₹${currentRequest.amount.toFixed(2)} to ${currentRequest.userName}'s account. / ${currentRequest.userName} के खाते में ₹${currentRequest.amount.toFixed(2)} जमा किए गए।`,
         });
         // Dispatch event to notify other components (like payments page)
         window.dispatchEvent(new Event('credit-update'));
       } else {
          toast({
           variant: 'destructive',
-          title: 'Approval Failed',
-          description: `Could not find credit account for ${currentRequest.userName}.`,
+          title: 'Approval Failed / अनुमोदन विफल',
+          description: `Could not find credit account for ${currentRequest.userName}. / ${currentRequest.userName} के लिए क्रेडिट खाता नहीं मिल सका।`,
         });
       }
     } else {
       toast({
         variant: 'destructive',
-        title: 'Credit Rejected',
-        description: `Credit request for ${currentRequest.userName} was rejected.`,
+        title: 'Credit Rejected / क्रेडिट अस्वीकृत',
+        description: `Credit request for ${currentRequest.userName} was rejected. / ${currentRequest.userName} के लिए क्रेडिट अनुरोध अस्वीकार कर दिया गया था।`,
       });
     }
 
@@ -95,17 +95,17 @@ export default function CreditRequestNotifier() {
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>New Credit Request</AlertDialogTitle>
+            <AlertDialogTitle>New Credit Request / नया क्रेडिट अनुरोध</AlertDialogTitle>
             <AlertDialogDescription>
               User{' '}
               <span className="font-semibold text-primary">{currentRequest?.userName}</span>
               {' '}is requesting a credit purchase of{' '}
-              <span className="font-semibold text-primary">${currentRequest?.amount.toFixed(2)}</span>.
+              <span className="font-semibold text-primary">₹{currentRequest?.amount.toFixed(2)}</span>.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => handleResponse(false)}>Reject</AlertDialogCancel>
-            <AlertDialogAction onClick={() => handleResponse(true)}>Accept</AlertDialogAction>
+            <AlertDialogCancel onClick={() => handleResponse(false)}>Reject / अस्वीकार</AlertDialogCancel>
+            <AlertDialogAction onClick={() => handleResponse(true)}>Accept / स्वीकार</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

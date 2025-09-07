@@ -59,7 +59,7 @@ export default function PaymentsPage() {
 
   const openWhatsApp = (mobile: string) => {
     // Assuming mobile number is 10 digits and country code is +91
-    const whatsappUrl = `https://wa.me/91${mobile}?text=${encodeURIComponent('Gentle reminder: Your credit payment is due.')}`;
+    const whatsappUrl = `https://wa.me/91${mobile}?text=${encodeURIComponent('Gentle reminder: Your credit payment is due. / विनम्र अनुस्मारक: आपका क्रेडिट भुगतान देय है।')}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -75,32 +75,32 @@ export default function PaymentsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-6">Payments</h1>
+      <h1 className="text-3xl font-bold mb-6">Payments / भुगतान</h1>
       <Tabs defaultValue="credit">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="upi">UPI Transactions</TabsTrigger>
-          <TabsTrigger value="credit">Credit Accounts</TabsTrigger>
+          <TabsTrigger value="credit">Credit Accounts / क्रेडिट खाते</TabsTrigger>
         </TabsList>
         <TabsContent value="upi">
           <Card>
             <CardHeader>
-              <CardTitle>Recent UPI Transactions</CardTitle>
+              <CardTitle>Recent UPI Transactions / हाल के UPI लेनदेन</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Transaction ID</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead>Transaction ID / लेनदेन आईडी</TableHead>
+                    <TableHead>Amount / राशि</TableHead>
+                    <TableHead>Status / स्थिति</TableHead>
+                    <TableHead>Date / दिनांक</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {upiTransactions.map((txn) => (
                     <TableRow key={txn.id}>
                       <TableCell className="font-mono">{txn.id}</TableCell>
-                      <TableCell>${txn.amount.toFixed(2)}</TableCell>
+                      <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
                       <TableCell>
                         <Badge variant={txn.status === 'Success' ? 'secondary' : 'destructive'}>
                           {txn.status}
@@ -118,12 +118,12 @@ export default function PaymentsPage() {
           <Card>
             <CardHeader>
                 <div className="flex justify-between items-center">
-                    <CardTitle>Credit Account Balances</CardTitle>
+                    <CardTitle>Credit Account Balances / क्रेडिट खाता शेष</CardTitle>
                     <div className="relative w-full max-w-sm">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                         type="search"
-                        placeholder="Search by name or mobile..."
+                        placeholder="Search by name or mobile... / नाम या मोबाइल से खोजें..."
                         className="w-full pl-8"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -135,12 +135,12 @@ export default function PaymentsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Balance</TableHead>
-                    <TableHead>Limit</TableHead>
-                    <TableHead>Mobile</TableHead>
+                    <TableHead>User / उपयोगकर्ता</TableHead>
+                    <TableHead>Balance / शेष</TableHead>
+                    <TableHead>Limit / सीमा</TableHead>
+                    <TableHead>Mobile / मोबाइल</TableHead>
                     <TableHead>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">Actions / क्रियाएँ</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -148,8 +148,8 @@ export default function PaymentsPage() {
                   {filteredAccounts.map((acc) => (
                     <TableRow key={acc.id}>
                       <TableCell>{acc.name}</TableCell>
-                      <TableCell>${acc.balance.toFixed(2)}</TableCell>
-                      <TableCell>${acc.limit.toFixed(2)}</TableCell>
+                      <TableCell>₹{acc.balance.toFixed(2)}</TableCell>
+                      <TableCell>₹{acc.limit.toFixed(2)}</TableCell>
                       <TableCell>{acc.mobile}</TableCell>
                       <TableCell>
                         <DropdownMenu>
@@ -160,8 +160,8 @@ export default function PaymentsPage() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem onClick={() => handleManageClick(acc)}>Manage</DropdownMenuItem>
+                            <DropdownMenuLabel>Actions / क्रियाएँ</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => handleManageClick(acc)}>Manage / प्रबंधित करें</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => openWhatsApp(acc.mobile)}>WhatsApp</DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

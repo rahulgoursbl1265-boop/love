@@ -48,13 +48,13 @@ export default function CheckoutPage() {
       localStorage.setItem('newCreditRequests', JSON.stringify([...existingRequests, creditRequest]));
       window.dispatchEvent(new Event('storage'));
       toast({
-        title: 'Credit Request Submitted',
-        description: 'Your request is pending admin approval.',
+        title: 'Credit Request Submitted / क्रेडिट अनुरोध सबमिट किया गया',
+        description: 'Your request is pending admin approval. / आपका अनुरोध व्यवस्थापक अनुमोदन के लिए लंबित है।',
       });
     } else {
        const newOrder = {
         id: orderId,
-        message: `New order received for $${cartTotal.toFixed(2)}`,
+        message: `New order received for ₹${cartTotal.toFixed(2)} / ₹${cartTotal.toFixed(2)} के लिए नया ऑर्डर प्राप्त हुआ`,
         timestamp: new Date().toISOString(),
         items: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
       };
@@ -63,8 +63,8 @@ export default function CheckoutPage() {
       localStorage.setItem('newOrderAlerts', JSON.stringify([...existingOrders, newOrder]));
       window.dispatchEvent(new Event('storage'));
        toast({
-        title: 'Order Placed!',
-        description: 'Thank you for your purchase.',
+        title: 'Order Placed! / आदेश दिया!',
+        description: 'Thank you for your purchase. / आपकी खरीद के लिए धन्यवाद।',
       });
     }
 
@@ -78,10 +78,10 @@ export default function CheckoutPage() {
   if (cartItems.length === 0) {
     return (
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">Your cart is empty.</h1>
-        <p className="mt-2 text-muted-foreground">Add items to your cart to proceed to checkout.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Your cart is empty. / आपकी कार्ट खाली है।</h1>
+        <p className="mt-2 text-muted-foreground">Add items to your cart to proceed to checkout. / चेकआउट के लिए आगे बढ़ने के लिए अपनी कार्ट में आइटम जोड़ें।</p>
         <Button asChild className="mt-6">
-          <Link href="/">Return to Shopping</Link>
+          <Link href="/">Return to Shopping / खरीदारी पर लौटें</Link>
         </Button>
       </div>
     );
@@ -89,13 +89,13 @@ export default function CheckoutPage() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-8 font-headline">Checkout</h1>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-8 font-headline">Checkout / चेकआउट</h1>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid lg:grid-cols-3 gap-12">
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
-                <CardTitle>Payment Method</CardTitle>
+                <CardTitle>Payment Method / भुगतान विधि</CardTitle>
               </CardHeader>
               <CardContent>
                 <FormField
@@ -113,7 +113,7 @@ export default function CheckoutPage() {
                             <FormControl>
                               <RadioGroupItem value="cod" />
                             </FormControl>
-                            <FormLabel className="font-normal">Cash on Delivery</FormLabel>
+                            <FormLabel className="font-normal">Cash on Delivery / डिलवरी पर नकदी</FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
                             <FormControl>
@@ -125,7 +125,7 @@ export default function CheckoutPage() {
                             <FormControl>
                               <RadioGroupItem value="credit" />
                             </FormControl>
-                            <FormLabel className="font-normal">Credit Account</FormLabel>
+                            <FormLabel className="font-normal">Credit Account / क्रेडिट खाता</FormLabel>
                           </FormItem>
                         </RadioGroup>
                       </FormControl>
@@ -156,7 +156,7 @@ export default function CheckoutPage() {
           <div className="lg:col-span-1">
             <Card>
               <CardHeader>
-                <CardTitle>Order Summary</CardTitle>
+                <CardTitle>Order Summary / ऑर्डर सारांश</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {cartItems.map((item) => (
@@ -164,18 +164,18 @@ export default function CheckoutPage() {
                     <span className="font-medium pr-2">
                       {item.product.name} x {item.quantity}
                     </span>
-                    <span className="text-right">${(item.product.price * item.quantity).toFixed(2)}</span>
+                    <span className="text-right">₹{(item.product.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
-                  <span>Total</span>
-                  <span>${cartTotal.toFixed(2)}</span>
+                  <span>Total / कुल</span>
+                  <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
               </CardContent>
               <CardFooter>
                 <Button type="submit" size="lg" className="w-full">
-                  Place Order
+                  Place Order / ऑर्डर दें
                 </Button>
               </CardFooter>
             </Card>

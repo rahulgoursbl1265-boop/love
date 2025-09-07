@@ -72,13 +72,13 @@ export default function AddProductPage() {
         form.setValue('category', result.category);
         form.setValue('imageDataUri', result.imageDataUri);
         setImagePreview(result.imageDataUri);
-        toast({ title: 'AI Details Generated!', description: 'Product details have been filled in.' });
+        toast({ title: 'AI Details Generated! / एआई विवरण तैयार!', description: 'Product details have been filled in. / उत्पाद विवरण भर दिए गए हैं।' });
       } catch (error) {
         console.error('AI generation failed', error);
         toast({
           variant: 'destructive',
-          title: 'AI Generation Failed',
-          description: 'Could not generate product details. Please try again.',
+          title: 'AI Generation Failed / एआई जनरेशन विफल',
+          description: 'Could not generate product details. Please try again. / उत्पाद विवरण उत्पन्न नहीं हो सका। कृपया पुनः प्रयास करें।',
         });
       } finally {
         setIsGenerating(false);
@@ -98,8 +98,8 @@ export default function AddProductPage() {
     });
 
     toast({
-      title: 'Product Added!',
-      description: `${data.name} has been added to the inventory.`,
+      title: 'Product Added! / उत्पाद जोड़ा गया!',
+      description: `${data.name} has been added to the inventory. / ${data.name} को इन्वेंट्री में जोड़ दिया गया है।`,
     });
     router.push('/admin/inventory');
   };
@@ -108,7 +108,7 @@ export default function AddProductPage() {
     <form onSubmit={form.handleSubmit(onSubmit)}>
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
-          <CardTitle>Add New Product</CardTitle>
+          <CardTitle>Add New Product / नया उत्पाद जोड़ें</CardTitle>
         </CardHeader>
         <CardContent className="grid md:grid-cols-2 gap-8">
           <div className="space-y-4">
@@ -123,27 +123,27 @@ export default function AddProductPage() {
                   {isGenerating && (
                     <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center rounded-lg">
                       <Loader2 className="h-10 w-10 text-primary-foreground animate-spin" />
-                      <p className="text-primary-foreground mt-2">AI is generating details...</p>
+                      <p className="text-primary-foreground mt-2">AI is generating details... / AI विवरण बना रहा है...</p>
                     </div>
                   )}
                 </>
               ) : (
                 <>
                   <UploadCloud className="h-12 w-12 text-muted-foreground" />
-                  <p className="mt-2 text-muted-foreground">Click or drag to upload an image</p>
-                  <p className="text-xs text-muted-foreground/80">Let AI do the heavy lifting for you!</p>
+                  <p className="mt-2 text-muted-foreground">Click or drag to upload an image / छवि अपलोड करने के लिए क्लिक करें या खींचें</p>
+                  <p className="text-xs text-muted-foreground/80">Let AI do the heavy lifting for you! / AI को आपके लिए भारी उठाने दें!</p>
                 </>
               )}
             </div>
             
             <div className="grid grid-cols-2 gap-4">
                <div>
-                <Label htmlFor="price">Price</Label>
+                <Label htmlFor="price">Price / कीमत</Label>
                 <Input id="price" type="number" step="0.01" {...form.register('price')} />
                 {form.formState.errors.price && <p className="text-destructive text-sm mt-1">{form.formState.errors.price.message}</p>}
               </div>
               <div>
-                <Label htmlFor="quantity">Quantity</Label>
+                <Label htmlFor="quantity">Quantity / मात्रा</Label>
                 <Input id="quantity" type="number" {...form.register('quantity')} />
                 {form.formState.errors.quantity && <p className="text-destructive text-sm mt-1">{form.formState.errors.quantity.message}</p>}
               </div>
@@ -168,17 +168,17 @@ export default function AddProductPage() {
             ) : (
               <>
                 <div>
-                  <Label htmlFor="name">Product Name</Label>
+                  <Label htmlFor="name">Product Name / उत्पाद का नाम</Label>
                   <Input id="name" {...form.register('name')} />
                   {form.formState.errors.name && <p className="text-destructive text-sm mt-1">{form.formState.errors.name.message}</p>}
                 </div>
                 <div>
-                  <Label htmlFor="description">Description</Label>
+                  <Label htmlFor="description">Description / विवरण</Label>
                   <Textarea id="description" {...form.register('description')} rows={5} />
                   {form.formState.errors.description && <p className="text-destructive text-sm mt-1">{form.formState.errors.description.message}</p>}
                 </div>
                 <div>
-                  <Label htmlFor="category">Category</Label>
+                  <Label htmlFor="category">Category / श्रेणी</Label>
                   <Input id="category" {...form.register('category')} />
                   {form.formState.errors.category && <p className="text-destructive text-sm mt-1">{form.formState.errors.category.message}</p>}
                 </div>
@@ -189,7 +189,7 @@ export default function AddProductPage() {
         <CardFooter>
           <Button type="submit" disabled={isGenerating}>
             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-            Save Product
+            Save Product / उत्पाद सहेजें
           </Button>
         </CardFooter>
       </Card>

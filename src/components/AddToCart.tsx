@@ -42,7 +42,7 @@ export default function AddToCart({ product }: { product: Product }) {
         </Button>
       </div>
       <Button size="lg" onClick={handleAddToCart} className="flex-1">
-        <ShoppingBag className="mr-2 h-5 w-5" /> Add to Cart
+        <ShoppingBag className="mr-2 h-5 w-5" /> Add to Cart / कार्ट में डालें
       </Button>
     </div>
   );

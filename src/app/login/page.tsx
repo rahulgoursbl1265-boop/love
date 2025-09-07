@@ -42,8 +42,8 @@ export default function LoginPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <CardHeader>
-              <CardTitle className="text-2xl">Login</CardTitle>
-              <CardDescription>Enter your mobile number and PIN to access your account.</CardDescription>
+              <CardTitle className="text-2xl">Login / लॉग इन करें</CardTitle>
+              <CardDescription>Enter your mobile number and PIN to access your account. / अपने खाते तक पहुंचने के लिए अपना मोबाइल नंबर और पिन दर्ज करें।</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
               <FormField
@@ -51,7 +51,7 @@ export default function LoginPage() {
                 name="mobile"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mobile Number</FormLabel>
+                    <FormLabel>Mobile Number / मोबाइल नंबर</FormLabel>
                     <FormControl>
                       <Input placeholder="9876543210" {...field} />
                     </FormControl>
@@ -64,7 +64,7 @@ export default function LoginPage() {
                 name="pin"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>6-Digit PIN</FormLabel>
+                    <FormLabel>6-Digit PIN / 6-अंकीय पिन</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="******" {...field} />
                     </FormControl>
@@ -74,11 +74,11 @@ export default function LoginPage() {
               />
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full">Login</Button>
+              <Button type="submit" className="w-full">Login / लॉग इन करें</Button>
               <div className="text-center text-sm">
-                Don't have an account?{' '}
+                Don't have an account? / खाता नहीं है?{' '}
                 <Link href="/register" className="underline">
-                  Register
+                  Register / रजिस्टर करें
                 </Link>
               </div>
             </CardFooter>

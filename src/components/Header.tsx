@@ -19,13 +19,13 @@ export default function Header() {
            <Button variant="ghost" size="icon" asChild>
             <Link href="/login">
               <User className="h-5 w-5" />
-              <span className="sr-only">Login</span>
+              <span className="sr-only">Login / लॉग इन करें</span>
             </Link>
           </Button>
           <Button variant="ghost" size="icon" asChild>
             <Link href="/admin">
               <Shield className="h-5 w-5" />
-              <span className="sr-only">Admin</span>
+              <span className="sr-only">Admin / व्यवस्थापक</span>
             </Link>
           </Button>
           <Button variant="ghost" size="icon" asChild>
@@ -36,7 +36,7 @@ export default function Header() {
                   {cartCount}
                 </span>
               )}
-              <span className="sr-only">Shopping Cart</span>
+              <span className="sr-only">Shopping Cart / शॉपिंग कार्ट</span>
             </Link>
           </Button>
         </nav>

@@ -30,7 +30,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
       </CardContent>
       <CardFooter className="p-3 pt-0 flex justify-between items-center">
-        <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
+        <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
         <Badge variant="secondary" className="text-xs truncate">{product.category}</Badge>
       </CardFooter>
     </Card>

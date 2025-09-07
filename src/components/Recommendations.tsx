@@ -57,7 +57,7 @@ export default function Recommendations() {
   if (isLoading) {
     return (
       <section className="mt-16 mb-12">
-        <h2 className="text-3xl font-bold tracking-tight mb-6 font-headline">Recommended For You</h2>
+        <h2 className="text-3xl font-bold tracking-tight mb-6 font-headline">Recommended For You / आपके लिए अनुशंसित</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {[...Array(4)].map((_, i) => (
              <div key={i} className="flex flex-col space-y-3">
@@ -79,7 +79,7 @@ export default function Recommendations() {
 
   return (
     <section className="mb-12">
-      <h2 className="text-3xl font-bold tracking-tight mb-6 font-headline">Recommended For You</h2>
+      <h2 className="text-3xl font-bold tracking-tight mb-6 font-headline">Recommended For You / आपके लिए अनुशंसित</h2>
       <Carousel opts={{ align: "start", loop: true }}>
         <CarouselContent className="-ml-4">
           {recommendedProducts.map((product) => (

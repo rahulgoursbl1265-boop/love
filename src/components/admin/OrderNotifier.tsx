@@ -17,7 +17,7 @@ export default function OrderNotifier() {
         const lastNotifiedId = sessionStorage.getItem('lastNotifiedOrderId');
         if (String(lastOrder.id) !== lastNotifiedId) {
           toast({
-            title: 'New Order Received!',
+            title: 'New Order Received! / नया आदेश प्राप्त हुआ!',
             description: lastOrder.message,
           });
           // Store the ID of the last notified order in session storage

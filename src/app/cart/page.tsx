@@ -16,10 +16,10 @@ export default function CartPage() {
     return (
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <ShoppingBag className="mx-auto h-24 w-24 text-muted-foreground" />
-        <h1 className="mt-4 text-3xl font-bold tracking-tight">Your cart is empty</h1>
-        <p className="mt-2 text-muted-foreground">Looks like you haven't added anything to your cart yet.</p>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight">Your cart is empty / आपकी कार्ट खाली है</h1>
+        <p className="mt-2 text-muted-foreground">Looks like you haven't added anything to your cart yet. / लगता है आपने अभी तक अपनी कार्ट में कुछ भी नहीं जोड़ा है।</p>
         <Button asChild className="mt-6">
-          <Link href="/">Start Shopping</Link>
+          <Link href="/">Start Shopping / खरीदारी शुरू करें</Link>
         </Button>
       </div>
     );
@@ -27,7 +27,7 @@ export default function CartPage() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-8 font-headline">Shopping Cart</h1>
+      <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-8 font-headline">Shopping Cart / शॉपिंग कार्ट</h1>
       <div className="grid lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-6">
           {cartItems.map(({ product, quantity }) => (
@@ -37,7 +37,7 @@ export default function CartPage() {
               </div>
               <div className="ml-4 flex-1">
                 <Link href={`/product/${product.id}`} className="font-semibold hover:text-primary">{product.name}</Link>
-                <p className="text-muted-foreground text-sm">${product.price.toFixed(2)}</p>
+                <p className="text-muted-foreground text-sm">₹{product.price.toFixed(2)}</p>
               </div>
               <div className="flex items-center gap-4 ml-4">
                 <div className="flex items-center">
@@ -49,7 +49,7 @@ export default function CartPage() {
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
-                <p className="w-20 text-right font-semibold">${(product.price * quantity).toFixed(2)}</p>
+                <p className="w-20 text-right font-semibold">₹{(product.price * quantity).toFixed(2)}</p>
                 <Button variant="ghost" size="icon" onClick={() => removeFromCart(product.id)}>
                   <Trash2 className="h-5 w-5 text-muted-foreground hover:text-destructive" />
                 </Button>
@@ -61,26 +61,26 @@ export default function CartPage() {
         <div className="lg:col-span-1">
           <Card>
             <CardHeader>
-              <CardTitle>Order Summary</CardTitle>
+              <CardTitle>Order Summary / ऑर्डर सारांश</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between">
-                <span>Subtotal ({cartCount} items)</span>
-                <span>${cartTotal.toFixed(2)}</span>
+                <span>Subtotal ({cartCount} items) / उप-योग ({cartCount} आइटम)</span>
+                <span>₹{cartTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Shipping</span>
-                <span>FREE</span>
+                <span>Shipping / शिपिंग</span>
+                <span>FREE / मुफ़्त</span>
               </div>
               <Separator />
               <div className="flex justify-between font-bold text-lg">
-                <span>Total</span>
-                <span>${cartTotal.toFixed(2)}</span>
+                <span>Total / कुल</span>
+                <span>₹{cartTotal.toFixed(2)}</span>
               </div>
             </CardContent>
             <CardFooter>
               <Button asChild size="lg" className="w-full">
-                <Link href="/checkout">Proceed to Checkout</Link>
+                <Link href="/checkout">Proceed to Checkout / चेकआउट के लिए आगे बढ़ें</Link>
               </Button>
             </CardFooter>
           </Card>

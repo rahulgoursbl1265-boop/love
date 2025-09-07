@@ -27,9 +27,9 @@ export default function InventoryPage() {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Inventory</CardTitle>
+        <CardTitle>Inventory / इन्वेंटरी</CardTitle>
         <Button asChild>
-          <Link href="/admin/inventory/add">Add Product</Link>
+          <Link href="/admin/inventory/add">Add Product / उत्पाद जोड़ें</Link>
         </Button>
       </CardHeader>
       <CardContent>
@@ -37,15 +37,15 @@ export default function InventoryPage() {
           <TableHeader>
             <TableRow>
               <TableHead className="hidden w-[100px] sm:table-cell">
-                <span className="sr-only">Image</span>
+                <span className="sr-only">Image / छवि</span>
               </TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Stock</TableHead>
-              <TableHead className="hidden md:table-cell">Price</TableHead>
-              <TableHead className="hidden md:table-cell">Rating</TableHead>
+              <TableHead>Name / नाम</TableHead>
+              <TableHead>Category / श्रेणी</TableHead>
+              <TableHead>Stock / स्टॉक</TableHead>
+              <TableHead className="hidden md:table-cell">Price / कीमत</TableHead>
+              <TableHead className="hidden md:table-cell">Rating / रेटिंग</TableHead>
               <TableHead>
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">Actions / क्रियाएँ</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -67,7 +67,7 @@ export default function InventoryPage() {
                 </TableCell>
                  <TableCell>{product.quantity}</TableCell>
                 <TableCell className="hidden md:table-cell">
-                  ${product.price.toFixed(2)}
+                  ₹{product.price.toFixed(2)}
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {product.rating}
@@ -81,9 +81,9 @@ export default function InventoryPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Delete</DropdownMenuItem>
+                      <DropdownMenuLabel>Actions / क्रियाएँ</DropdownMenuLabel>
+                      <DropdownMenuItem>Edit / संपादित करें</DropdownMenuItem>
+                      <DropdownMenuItem>Delete / हटाएं</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
