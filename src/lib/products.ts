@@ -1,7 +1,7 @@
 
 import type { Product, CreditAccount } from '@/types';
 
-const products: Product[] = [
+let products: Product[] = [
   {
     id: 'prod_001',
     name: 'Modern Ceramic Vase',
@@ -28,7 +28,7 @@ const products: Product[] = [
       { user: 'Charlie', comment: 'My back pain is gone! Worth every penny.', rating: 5 },
       { user: 'Diana', comment: 'Very comfortable and easy to assemble.', rating: 5 },
     ],
-    quantity: 10,
+    quantity: 0,
   },
   {
     id: 'prod_003',
@@ -66,7 +66,7 @@ const products: Product[] = [
     category: 'Musical Instruments',
     rating: 4.7,
     reviews: [],
-    quantity: 5,
+    quantity: 0,
   },
   {
     id: 'prod_006',
@@ -126,6 +126,15 @@ export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'revi
   };
   products.unshift(newProduct); // Add to the beginning of the array
   return newProduct;
+}
+
+export function deleteProduct(id: string) {
+  const productIndex = products.findIndex(p => p.id === id);
+  if (productIndex > -1) {
+    products.splice(productIndex, 1);
+    return true;
+  }
+  return false;
 }
 
 
