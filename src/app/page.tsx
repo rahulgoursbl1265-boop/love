@@ -1,9 +1,11 @@
+
 import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import Recommendations from '@/components/Recommendations';
 import { getProducts } from '@/lib/products';
-import Image from 'next/image';
+import VideoHero from '@/components/VideoHero';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Home() {
   const allProducts = getProducts();
@@ -21,22 +23,7 @@ export default function Home() {
   return (
     <div className="flex flex-col">
        <header className="relative bg-background">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-           <div className="relative aspect-[2/1] md:aspect-[3/1] lg:aspect-[4/1] w-full rounded-lg overflow-hidden my-4">
-               <Image 
-                 src="https://picsum.photos/1200/400" 
-                 alt="Promotional Banner"
-                 fill
-                 className="object-cover"
-                 data-ai-hint="hero banner"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"/>
-                <div className="absolute bottom-0 left-0 p-8">
-                    <h1 className="text-4xl md:text-6xl font-extrabold text-white shadow-2xl font-headline">End of Season Sale</h1>
-                    <p className="mt-2 text-lg md:text-xl text-white/90 max-w-lg">Get up to 60% off on selected items. Don't miss out!</p>
-                </div>
-           </div>
-        </div>
+        <VideoHero />
       </header>
 
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
