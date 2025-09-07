@@ -2,6 +2,7 @@
 import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 import Recommendations from '@/components/Recommendations';
+import { Button } from '@/components/ui/button';
 import { getProducts } from '@/lib/products';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,22 +17,39 @@ export default function Home() {
   );
   
   const dealProducts = allProducts.filter(p => p.name.toLowerCase().includes('sonic'));
-  const beautyProducts = allProducts.filter(p => p.category.toLowerCase().includes('beauty'));
 
 
   return (
     <div className="flex flex-col">
-       <header className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-red-500 text-white text-center py-20 animate-gradient-bg bg-[length:200%_200%]">
-        <div className="absolute inset-0 bg-black/30 z-10" />
-        <div className="relative z-20">
-            <h1 className="text-4xl md:text-6xl font-extrabold shadow-2xl font-headline">
-            Welcome to Raja Kirana
+       <section className="bg-secondary">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+          <div className="py-20 lg:py-32">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tighter text-primary font-headline">
+              Quality You Can Trust.
             </h1>
-            <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto">
-            Your one-stop shop for everything you need. Quality products, unbeatable prices.
+            <p className="mt-4 text-lg md:text-xl max-w-2xl text-muted-foreground">
+              Your one-stop shop for everything you need. Discover products that make your life easier and more enjoyable.
             </p>
+            <div className="mt-8 flex gap-4">
+              <Button size="lg" asChild>
+                <Link href="#">Shop Now</Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link href="#">Learn More</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="hidden lg:block h-[500px] relative">
+            <Image 
+              src="https://picsum.photos/800/1000" 
+              alt="Hero image" 
+              fill 
+              className="object-cover rounded-lg"
+              data-ai-hint="lifestyle product"
+            />
+          </div>
         </div>
-      </header>
+      </section>
 
       <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Recommendations />
