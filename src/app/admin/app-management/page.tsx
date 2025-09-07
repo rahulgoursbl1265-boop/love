@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { storage } from '@/lib/firebase';
-import { ref, uploadBytesResumable, getDownloadURL, getMetadata } from 'firebase/storage';
+import { ref, uploadBytesResumable, getDownloadURL, getMetadata, UploadTaskSnapshot } from 'firebase/storage';
 import { UploadCloud, Smartphone, Download, Loader2, CheckCircle, File } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -77,9 +77,13 @@ export default function AppManagementPage() {
 
     uploadTask.on(
       'state_changed',
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        setUploadProgress(progress);
+      (snapshot: UploadTaskSnapshot) => {
+        switch (snapshot.state) {
+            case 'running':
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                setUploadProgress(progress);
+                break;
+        }
       },
       (error) => {
         console.error('Upload failed:', error);
