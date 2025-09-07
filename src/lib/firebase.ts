@@ -1,3 +1,4 @@
+
 'use client';
 
 import { initializeApp } from 'firebase/app';
@@ -15,6 +16,9 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const storage = getStorage(app);
+const storage = getStorage(app, {
+    maxUploadRetryTime: 600000, // 10 minutes
+    maxOperationRetryTime: 600000 // 10 minutes
+});
 
 export { app, storage };
