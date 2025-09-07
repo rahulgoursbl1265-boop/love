@@ -121,6 +121,16 @@ export function updateCreditAccount(accountData: CreditAccount): boolean {
     return false;
 }
 
+export function deleteCreditAccount(id: string): boolean {
+    let accounts = getCreditAccounts();
+    const updatedAccounts = accounts.filter(acc => acc.id !== id);
+    if (accounts.length !== updatedAccounts.length) {
+        setStoredData('creditAccounts', updatedAccounts);
+        return true;
+    }
+    return false;
+}
+
 export function updateCreditAccountBalance(userId: string, amount: number): boolean {
     let accounts = getCreditAccounts();
     const accountIndex = accounts.findIndex(acc => acc.id === userId);

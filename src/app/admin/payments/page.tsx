@@ -13,18 +13,30 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { CreditAccount } from '@/types';
-import { getCreditAccounts } from '@/lib/products';
+import { getCreditAccounts, deleteCreditAccount } from '@/lib/products';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Search } from 'lucide-react';
+import { MoreHorizontal, Search, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import ManageCreditDialog from '@/components/admin/ManageCreditDialog';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 
 export default function PaymentsPage() {
@@ -34,9 +46,12 @@ export default function PaymentsPage() {
     { id: 'txn_3', amount: 79.00, status: 'Failed', date: '2023-10-25' },
   ];
 
+  const { toast } = useToast();
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<CreditAccount | null>(null);
+  const [accountToDelete, setAccountToDelete] = useState<CreditAccount | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const fetchAccounts = () => {
@@ -72,6 +87,32 @@ export default function PaymentsPage() {
     fetchAccounts();
     window.dispatchEvent(new Event('credit-update'));
   }
+
+  const handleDeleteClick = (account: CreditAccount) => {
+    setAccountToDelete(account);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (!accountToDelete) return;
+    const success = deleteCreditAccount(accountToDelete.id);
+    if(success) {
+        toast({
+            title: 'User Deleted / उपयोगकर्ता हटा दिया गया',
+            description: `${accountToDelete.name} has been permanently deleted. / ${accountToDelete.name} को स्थायी रूप से हटा दिया गया है।`
+        });
+        fetchAccounts();
+        window.dispatchEvent(new Event('credit-update'));
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'Deletion Failed / विलोपन विफल',
+            description: `Could not delete ${accountToDelete.name}. Please try again. / ${accountToDelete.name} को हटाया नहीं जा सका। कृपया पुन: प्रयास करें।`
+        });
+    }
+    setIsDeleteDialogOpen(false);
+    setAccountToDelete(null);
+  };
 
   return (
     <div>
@@ -163,6 +204,11 @@ export default function PaymentsPage() {
                             <DropdownMenuLabel>Actions / क्रियाएँ</DropdownMenuLabel>
                             <DropdownMenuItem onClick={() => handleManageClick(acc)}>Manage / प्रबंधित करें</DropdownMenuItem>
                             <DropdownMenuItem onClick={() => openWhatsApp(acc.mobile)}>WhatsApp</DropdownMenuItem>
+                             <DropdownMenuSeparator />
+                             <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(acc)}>
+                                <Trash2 className="mr-2 h-4 w-4" />
+                                Delete / हटाएं
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -182,6 +228,20 @@ export default function PaymentsPage() {
             onAccountUpdate={handleAccountUpdate}
         />
       )}
+       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure? / क्या आप पूरी तरह निश्चित हैं?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the user account for <span className="font-semibold">{accountToDelete?.name}</span> and all associated data. / यह क्रिया पूर्ववत नहीं की जा सकती। यह <span className="font-semibold">{accountToDelete?.name}</span> के लिए उपयोगकर्ता खाते और सभी संबद्ध डेटा को स्थायी रूप से हटा देगा।
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel / रद्द करें</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete}>Continue / जारी रखें</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
