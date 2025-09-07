@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -5,22 +6,26 @@ import { ShoppingCart, Package2, User, Shield, Download } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { getDownloadURL, ref } from 'firebase/storage';
+import { storage } from '@/lib/firebase';
 
 export default function Header() {
   const { cartCount } = useCart();
   const [apkUrl, setApkUrl] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchApkUrl = async () => {
       try {
-        const storage = getStorage();
         const apkRef = ref(storage, 'apks/app-release.apk');
         const url = await getDownloadURL(apkRef);
         setApkUrl(url);
       } catch (error) {
         // APK probably doesn't exist, so we don't show the button
         console.log("No APK found to download.");
+        setApkUrl(null);
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchApkUrl();
@@ -35,9 +40,9 @@ export default function Header() {
           <span className="font-bold text-lg text-primary font-headline">Raja Kirana Store</span>
         </Link>
         <nav className="flex items-center gap-2">
-          {apkUrl && (
+          {!isLoading && apkUrl && (
              <Button asChild>
-                <Link href={apkUrl}>
+                <Link href={apkUrl} target="_blank" rel="noopener noreferrer">
                     <Download className="mr-2 h-4 w-4"/>
                     Download App
                 </Link>
