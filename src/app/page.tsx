@@ -76,8 +76,8 @@ export default function Home() {
             <h2 className="text-3xl font-bold tracking-tight font-headline">For You</h2>
             <ProductFilters />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-            {regularProducts.map((product) => (
+        <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+            {regularProducts.slice(0, 20).map((product) => (
             <ProductCard key={product.id} product={product} />
             ))}
         </div>
