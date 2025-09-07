@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCart } from '@/context/CartContext';
@@ -16,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import type { CreditAccount } from '@/types';
 import UpiQrCode from '@/components/UpiQrCode';
-import { addUpiTransaction } from '@/lib/products';
+import { addUpiTransaction, addOrder } from '@/lib/products';
 
 const checkoutSchema = z.object({
   paymentMethod: z.enum(['cod', 'upi', 'credit'], {
@@ -88,6 +89,15 @@ export default function CheckoutPage() {
             description: 'Your order is placed. Please complete the payment. The admin will confirm it shortly.',
         });
     } else { // COD
+      addOrder({
+        id: orderId,
+        userId: currentUser?.id || 'guest',
+        userName: currentUser?.name || 'Guest',
+        amount: cartTotal,
+        paymentMethod: 'cod',
+        timestamp: new Date().toISOString(),
+      });
+
       const newOrder = {
         id: orderId,
         message: `New order received for ₹${cartTotal.toFixed(2)} / ₹${cartTotal.toFixed(2)} के लिए नया ऑर्डर प्राप्त हुआ`,

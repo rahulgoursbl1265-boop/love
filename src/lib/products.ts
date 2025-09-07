@@ -1,10 +1,11 @@
 
-import type { Product, CreditAccount, UpiTransaction } from '@/types';
+import type { Product, CreditAccount, UpiTransaction, Order } from '@/types';
 
 // In-memory data store. In a real application, this would be a database.
 const initialProducts: Product[] = [];
 const initialCreditAccounts: CreditAccount[] = [];
 const initialUpiTransactions: UpiTransaction[] = [];
+const initialOrders: Order[] = [];
 
 
 const isServer = typeof window === 'undefined';
@@ -139,6 +140,14 @@ export function updateCreditAccountBalance(userId: string, amount: number): bool
             return false;
         }
         account.balance += amount;
+        addOrder({
+            id: `order_${new Date().getTime()}`,
+            userId: account.id,
+            userName: account.name,
+            amount: amount,
+            paymentMethod: 'credit',
+            timestamp: new Date().toISOString()
+        });
         setStoredData('creditAccounts', accounts);
         return true;
     }
@@ -166,8 +175,38 @@ export function updateUpiTransactionStatus(transactionId: string, status: 'recei
     const transactionIndex = transactions.findIndex(t => t.id === transactionId);
     if (transactionIndex !== -1) {
         transactions[transactionIndex].status = status;
+        
+        // If payment is received, create an order record
+        if (status === 'received') {
+            const txn = transactions[transactionIndex];
+            addOrder({
+                id: txn.id,
+                userId: txn.userId,
+                userName: txn.userName,
+                amount: txn.amount,
+                paymentMethod: 'upi',
+                timestamp: txn.timestamp
+            });
+        }
         setStoredData('upiTransactions', transactions);
         return true;
     }
     return false;
+}
+
+
+// Order Functions
+export function getOrders(): Order[] {
+    return getStoredData('orders', initialOrders);
+}
+
+export function addOrder(orderData: Omit<Order, 'items'>): Order {
+    const orders = getOrders();
+    const newOrder: Order = {
+        ...orderData,
+        items: [] // In a real app, you'd pass cart items here
+    };
+    const updatedOrders = [newOrder, ...orders];
+    setStoredData('orders', updatedOrders);
+    return newOrder;
 }

@@ -12,21 +12,24 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { DollarSign, Users, CreditCard, ShoppingBag } from 'lucide-react';
-import { getCreditAccounts, getProducts } from '@/lib/products';
-import type { CreditAccount, Product } from '@/types';
+import { getCreditAccounts, getProducts, getOrders } from '@/lib/products';
+import type { CreditAccount, Product, Order } from '@/types';
 
 export default function AdminDashboard() {
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     // Fetch data on the client side since it relies on localStorage
     setAccounts(getCreditAccounts());
     setProducts(getProducts());
+    setOrders(getOrders());
   }, []);
 
+  const totalRevenue = orders.reduce((sum, order) => sum + order.amount, 0);
   const totalUsers = accounts.length;
-  const totalProducts = products.reduce((sum, p) => sum + p.quantity, 0);
+  const totalProductsInStock = products.reduce((sum, p) => sum + p.quantity, 0);
 
   return (
     <div>
@@ -38,8 +41,8 @@ export default function AdminDashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">₹0.00</div>
-            <p className="text-xs text-muted-foreground">No sales yet / अभी तक कोई बिक्री नहीं</p>
+            <div className="text-2xl font-bold">₹{totalRevenue.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">{orders.length} completed sales / {orders.length} बिक्री पूरी हुई</p>
           </CardContent>
         </Card>
         <Card>
@@ -68,7 +71,7 @@ export default function AdminDashboard() {
             <ShoppingBag className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalProducts}</div>
+            <div className="text-2xl font-bold">{totalProductsInStock}</div>
             <p className="text-xs text-muted-foreground">{products.length} unique products</p>
           </CardContent>
         </Card>

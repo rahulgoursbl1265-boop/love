@@ -1,3 +1,4 @@
+
 export interface Product {
   id: string;
   name: string;
@@ -37,4 +38,14 @@ export interface UpiTransaction {
   amount: number;
   timestamp: string;
   status: 'pending' | 'received' | 'not_received';
+}
+
+export interface Order {
+  id: string;
+  userId: string;
+  userName: string;
+  amount: number;
+  paymentMethod: 'cod' | 'upi' | 'credit';
+  items: CartItem[];
+  timestamp: string;
 }
