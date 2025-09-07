@@ -2,49 +2,58 @@
 "use client";
 
 import Link from 'next/link';
-import { ShoppingCart, Package2, User, Search, ChevronDown } from 'lucide-react';
+import { ShoppingCart, Package2, Download, User } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
+import { getDownloadURL, ref } from 'firebase/storage';
+import { storage }from '@/lib/firebase';
 
 export default function Header() {
   const { cartCount } = useCart();
+  const [apkDownloadUrl, setApkDownloadUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const apkRef = ref(storage, 'apks/app-release.apk');
+    getDownloadURL(apkRef)
+      .then(url => setApkDownloadUrl(url))
+      .catch(error => {
+        // It's okay if the file doesn't exist, we just won't show the button
+        if (error.code !== 'storage/object-not-found') {
+          console.error("Error fetching APK download URL:", error);
+        }
+      });
+  }, []);
 
   return (
     <header className="bg-card/80 backdrop-blur-lg sticky top-0 z-40 border-b">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="items-center gap-2 hidden md:flex">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
+        <Link href="/" className="flex items-center gap-2">
           <Package2 className="h-8 w-8 text-primary" />
+          <span className="font-bold text-xl text-primary font-headline">Raja Kirana</span>
         </Link>
 
-        <div className='flex items-center gap-2'>
-           <Button variant="ghost" className="hidden sm:flex">
-              Select Location
-              <ChevronDown className="h-4 w-4 ml-1" />
-           </Button>
-        </div>
-
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input placeholder='Search for "apple juice"' className="pl-10"/>
-        </div>
-
-        <nav className="flex items-center gap-2">
-           <Button variant="ghost" asChild className="flex flex-col h-auto p-1">
+        <nav className="flex items-center gap-4">
+           {apkDownloadUrl && (
+             <Button asChild>
+                <Link href={apkDownloadUrl}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Download App
+                </Link>
+            </Button>
+          )}
+           <Button variant="ghost" asChild>
             <Link href="/login">
-              <User className="h-5 w-5" />
-              <span className="text-xs">Login</span>
+              <User className="h-5 w-5 mr-1" />
+              <span className="hidden sm:inline">Login / Register</span>
             </Link>
           </Button>
-          <Button variant="ghost" asChild className="flex flex-col h-auto p-1 relative">
+          <Button variant="outline" asChild>
             <Link href="/cart">
               <ShoppingCart className="h-5 w-5" />
-               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                  {cartCount}
-                </span>
-              )}
-              <span className="text-xs">Cart</span>
+              <span className="ml-2 bg-primary text-primary-foreground rounded-full px-2 py-0.5 text-xs font-bold">
+                {cartCount}
+              </span>
             </Link>
           </Button>
         </nav>
