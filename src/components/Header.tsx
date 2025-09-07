@@ -2,73 +2,49 @@
 "use client";
 
 import Link from 'next/link';
-import { ShoppingCart, Package2, User, Shield, Download } from 'lucide-react';
+import { ShoppingCart, Package2, User, Search, ChevronDown } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
-import { useState, useEffect } from 'react';
-import { getDownloadURL, ref } from 'firebase/storage';
-import { storage } from '@/lib/firebase';
+import { Input } from '@/components/ui/input';
 
 export default function Header() {
   const { cartCount } = useCart();
-  const [apkUrl, setApkUrl] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchApkUrl = async () => {
-      try {
-        const apkRef = ref(storage, 'apks/app-release.apk');
-        const url = await getDownloadURL(apkRef);
-        setApkUrl(url);
-      } catch (error) {
-        // APK probably doesn't exist, so we don't show the button
-        console.log("No APK found to download.");
-        setApkUrl(null);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchApkUrl();
-  }, []);
-
 
   return (
     <header className="bg-card/80 backdrop-blur-lg sticky top-0 z-40 border-b">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <Package2 className="h-6 w-6 text-primary" />
-          <span className="font-bold text-lg text-primary font-headline">Raja Kirana Store</span>
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex h-16 items-center justify-between gap-4">
+        <Link href="/" className="items-center gap-2 hidden md:flex">
+          <Package2 className="h-8 w-8 text-primary" />
         </Link>
+
+        <div className='flex items-center gap-2'>
+           <Button variant="ghost" className="hidden sm:flex">
+              Select Location
+              <ChevronDown className="h-4 w-4 ml-1" />
+           </Button>
+        </div>
+
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input placeholder='Search for "apple juice"' className="pl-10"/>
+        </div>
+
         <nav className="flex items-center gap-2">
-          {!isLoading && apkUrl && (
-             <Button asChild>
-                <Link href={apkUrl} target="_blank" rel="noopener noreferrer">
-                    <Download className="mr-2 h-4 w-4"/>
-                    Download App
-                </Link>
-            </Button>
-          )}
-           <Button variant="ghost" size="icon" asChild>
+           <Button variant="ghost" asChild className="flex flex-col h-auto p-1">
             <Link href="/login">
               <User className="h-5 w-5" />
-              <span className="sr-only">Login / लॉग इन करें</span>
+              <span className="text-xs">Login</span>
             </Link>
           </Button>
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/admin">
-              <Shield className="h-5 w-5" />
-              <span className="sr-only">Admin / व्यवस्थापक</span>
-            </Link>
-          </Button>
-          <Button variant="ghost" size="icon" asChild>
+          <Button variant="ghost" asChild className="flex flex-col h-auto p-1 relative">
             <Link href="/cart">
               <ShoppingCart className="h-5 w-5" />
-              {cartCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+               {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                   {cartCount}
                 </span>
               )}
-              <span className="sr-only">Shopping Cart / शॉपिंग कार्ट</span>
+              <span className="text-xs">Cart</span>
             </Link>
           </Button>
         </nav>
