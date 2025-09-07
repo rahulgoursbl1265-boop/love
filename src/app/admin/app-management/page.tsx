@@ -12,6 +12,7 @@ import { storage } from '@/lib/firebase';
 import { ref, uploadBytesResumable, getDownloadURL, getMetadata } from 'firebase/storage';
 import { UploadCloud, Smartphone, Download, Loader2, CheckCircle, File } from 'lucide-react';
 import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AppManagementPage() {
   const { toast } = useToast();
