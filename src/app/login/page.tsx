@@ -114,6 +114,11 @@ export default function LoginPage() {
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Login / लॉग इन करें
               </Button>
+               <div className="text-center text-sm text-muted-foreground">
+                <Link href="/admin/login" className="underline">
+                  Admin Login / व्यवस्थापक लॉग इन करें
+                </Link>
+              </div>
               <div className="text-center text-sm">
                 Don't have an account? / खाता नहीं है?{' '}
                 <Link href="/register" className="underline">

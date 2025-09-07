@@ -53,15 +53,14 @@ export default function AdminLayout({
   }
 
   if (!isClient) {
-    return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin" />
-        </div>
-    )
+    // Show a loading state or nothing while determining auth state on the client
+    return null;
   }
 
   if (!isAdmin) {
-    return null; // The useEffect above should handle the redirect.
+    // This will be true initially before useEffect runs, and if login check fails.
+    // The useEffect will redirect if necessary.
+    return null; 
   }
 
   return (
