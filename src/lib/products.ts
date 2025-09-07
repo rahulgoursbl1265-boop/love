@@ -81,6 +81,8 @@ export function deleteProduct(id: string): boolean {
 
 // Credit Account (User) Functions
 export function getCreditAccounts(): CreditAccount[] {
+    // We explicitly keep the initialCreditAccounts empty to ensure no mock data.
+    // Registered users are saved to and retrieved from local storage.
     return getStoredData('creditAccounts', initialCreditAccounts);
 }
 
