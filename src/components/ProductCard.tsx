@@ -10,7 +10,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   return (
-    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
+    <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group">
       <CardHeader className="p-0">
         <Link href={`/product/${product.id}`} className="block">
           <div className="aspect-square relative overflow-hidden">
@@ -24,14 +24,14 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         </Link>
       </CardHeader>
-      <CardContent className="p-4 flex-grow">
+      <CardContent className="p-3 flex-grow">
         <Link href={`/product/${product.id}`} className="block">
-          <CardTitle className="text-lg font-medium leading-tight hover:text-primary transition-colors">{product.name}</CardTitle>
+          <CardTitle className="text-base font-medium leading-tight hover:text-primary transition-colors line-clamp-2">{product.name}</CardTitle>
         </Link>
       </CardContent>
-      <CardFooter className="p-4 pt-0 flex justify-between items-center">
-        <p className="text-xl font-bold text-primary">${product.price.toFixed(2)}</p>
-        <Badge variant="secondary">{product.category}</Badge>
+      <CardFooter className="p-3 pt-0 flex justify-between items-center">
+        <p className="text-lg font-bold text-primary">${product.price.toFixed(2)}</p>
+        <Badge variant="secondary" className="text-xs truncate">{product.category}</Badge>
       </CardFooter>
     </Card>
   );
