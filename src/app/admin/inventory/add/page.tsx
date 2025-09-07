@@ -2,7 +2,7 @@
 
 import { useState, useRef, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -11,11 +11,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, UploadCloud, Wand2 } from 'lucide-react';
+import { Loader2, UploadCloud, Wand2, Camera } from 'lucide-react';
 import Image from 'next/image';
 import { generateProductDetails } from '@/ai/flows/product-generator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { addProduct } from '@/lib/products';
+import LiveCamera from '@/components/admin/LiveCamera';
 
 export const maxDuration = 60; // 1 minute
 
@@ -42,6 +43,7 @@ export default function AddProductPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productSchema),
@@ -54,38 +56,47 @@ export default function AddProductPage() {
     },
   });
 
-  const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
+  const processImage = async (dataUri: string) => {
+    setImagePreview(dataUri);
+    setIsGenerating(true);
+    form.reset({ name: '', description: '', category: '' });
+
+    try {
+      const result = await generateProductDetails({ photoDataUri: dataUri });
+      form.setValue('name', result.name);
+      form.setValue('description', result.description);
+      form.setValue('category', result.category);
+      form.setValue('imageDataUri', result.imageDataUri);
+      setImagePreview(result.imageDataUri);
+      toast({ title: 'AI Details Generated! / एआई विवरण तैयार!', description: 'Product details have been filled in. / उत्पाद विवरण भर दिए गए हैं।' });
+    } catch (error) {
+      console.error('AI generation failed', error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Generation Failed / एआई जनरेशन विफल',
+        description: 'Could not generate product details. Please try again. / उत्पाद विवरण उत्पन्न नहीं हो सका। कृपया पुनः प्रयास करें।',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = async (e) => {
+    reader.onload = (e) => {
       const dataUri = e.target?.result as string;
-      setImagePreview(dataUri);
-      setIsGenerating(true);
-      form.reset({ name: '', description: '', category: '' });
-
-      try {
-        const result = await generateProductDetails({ photoDataUri: dataUri });
-        form.setValue('name', result.name);
-        form.setValue('description', result.description);
-        form.setValue('category', result.category);
-        form.setValue('imageDataUri', result.imageDataUri);
-        setImagePreview(result.imageDataUri);
-        toast({ title: 'AI Details Generated! / एआई विवरण तैयार!', description: 'Product details have been filled in. / उत्पाद विवरण भर दिए गए हैं।' });
-      } catch (error) {
-        console.error('AI generation failed', error);
-        toast({
-          variant: 'destructive',
-          title: 'AI Generation Failed / एआई जनरेशन विफल',
-          description: 'Could not generate product details. Please try again. / उत्पाद विवरण उत्पन्न नहीं हो सका। कृपया पुनः प्रयास करें।',
-        });
-      } finally {
-        setIsGenerating(false);
-      }
+      processImage(dataUri);
     };
     reader.readAsDataURL(file);
   };
+
+  const handlePhotoTaken = (dataUri: string) => {
+    setIsCameraOpen(false);
+    processImage(dataUri);
+  }
 
   const onSubmit = (data: ProductFormValues) => {
     addProduct({
@@ -103,6 +114,10 @@ export default function AddProductPage() {
     });
     router.push('/admin/inventory');
   };
+  
+  if (isCameraOpen) {
+    return <LiveCamera onPhotoTaken={handlePhotoTaken} onBack={() => setIsCameraOpen(false)} />;
+  }
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -135,6 +150,10 @@ export default function AddProductPage() {
                 </>
               )}
             </div>
+            
+            <Button type="button" variant="outline" className="w-full" onClick={() => setIsCameraOpen(true)}>
+                <Camera className="mr-2 h-4 w-4" /> Use Camera / कैमरे का उपयोग करें
+            </Button>
             
             <div className="grid grid-cols-2 gap-4">
                <div>
@@ -196,3 +215,5 @@ export default function AddProductPage() {
     </form>
   );
 }
+
+    
