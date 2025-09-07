@@ -9,9 +9,11 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const hasOffer = product.originalPrice && product.originalPrice > product.price;
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group">
-      <CardHeader className="p-0">
+      <CardHeader className="p-0 relative">
         <Link href={`/product/${product.id}`} className="block">
           <div className="aspect-square relative overflow-hidden">
             <Image
@@ -23,6 +25,9 @@ export default function ProductCard({ product }: ProductCardProps) {
             />
           </div>
         </Link>
+        {hasOffer && (
+          <Badge variant="destructive" className="absolute top-2 right-2">Sale</Badge>
+        )}
       </CardHeader>
       <CardContent className="p-3 flex-grow">
         <Link href={`/product/${product.id}`} className="block">
@@ -30,7 +35,12 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
       </CardContent>
       <CardFooter className="p-3 pt-0 flex justify-between items-center">
-        <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
+        <div className="flex items-baseline gap-2">
+            <p className="text-lg font-bold text-primary">₹{product.price.toFixed(2)}</p>
+            {hasOffer && (
+                <p className="text-sm text-muted-foreground line-through">₹{product.originalPrice?.toFixed(2)}</p>
+            )}
+        </div>
         <Badge variant="secondary" className="text-xs truncate">{product.category}</Badge>
       </CardFooter>
     </Card>

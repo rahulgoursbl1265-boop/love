@@ -13,6 +13,8 @@ export default function ProductPage({ params }: { params: { id: string } }) {
   if (!product) {
     notFound();
   }
+  
+  const hasOffer = product.originalPrice && product.originalPrice > product.price;
 
   const renderStars = (rating: number) => {
     const stars = [];
@@ -44,6 +46,9 @@ export default function ProductPage({ params }: { params: { id: string } }) {
                       className="object-cover"
                       data-ai-hint={`${product.category} product`}
                     />
+                     {hasOffer && (
+                        <Badge variant="destructive" className="absolute top-3 right-3 text-base">Sale</Badge>
+                     )}
                   </div>
                 </CarouselItem>
               ))}
@@ -68,7 +73,12 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <span className="text-muted-foreground text-sm">({product.reviews.length} reviews / समीक्षा)</span>
           </div>
 
-          <p className="text-3xl font-bold text-primary">₹{product.price.toFixed(2)}</p>
+          <div className="flex items-baseline gap-4">
+             <p className="text-3xl font-bold text-primary">₹{product.price.toFixed(2)}</p>
+             {hasOffer && (
+                <p className="text-xl text-muted-foreground line-through">₹{product.originalPrice?.toFixed(2)}</p>
+            )}
+          </div>
           
           <p className="text-foreground/80 leading-relaxed">{product.description}</p>
           
