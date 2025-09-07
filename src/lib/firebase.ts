@@ -16,6 +16,12 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const storage = getStorage(app);
+
+// Get a reference to the storage service, setting a longer timeout for uploads
+const storage = getStorage(app, {
+  maxUploadRetryTime: 600000, // 10 minutes
+  maxOperationRetryTime: 600000, // 10 minutes
+});
+
 
 export { app, storage };
