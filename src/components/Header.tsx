@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { ShoppingCart, Package2, User } from 'lucide-react';
+import { ShoppingCart, Package2, User, Shield } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 
@@ -20,6 +20,12 @@ export default function Header() {
             <Link href="/login">
               <User className="h-5 w-5" />
               <span className="sr-only">Login</span>
+            </Link>
+          </Button>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/admin">
+              <Shield className="h-5 w-5" />
+              <span className="sr-only">Admin</span>
             </Link>
           </Button>
           <Button variant="ghost" size="icon" asChild>
