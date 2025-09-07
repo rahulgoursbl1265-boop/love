@@ -1,45 +1,88 @@
-"use client";
+'use client';
 
 import { useRouter } from 'next/navigation';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { addCreditAccount, isUserRegistered } from '@/lib/products';
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  mobile: z.string().regex(/^\d{10}$/, "Please enter a valid 10-digit mobile number."),
-  pin: z.string().regex(/^\d{6}$/, "PIN must be 6 digits."),
-  confirmPin: z.string().regex(/^\d{6}$/, "PIN must be 6 digits."),
-}).refine((data) => data.pin === data.confirmPin, {
-  message: "PINs don't match",
-  path: ["confirmPin"],
-});
+const registerSchema = z
+  .object({
+    name: z.string().min(2, 'Name must be at least 2 characters.'),
+    mobile: z.string().regex(/^\d{10}$/, 'Please enter a valid 10-digit mobile number.'),
+    pin: z.string().regex(/^\d{6}$/, 'PIN must be 6 digits.'),
+    confirmPin: z.string().regex(/^\d{6}$/, 'PIN must be 6 digits.'),
+  })
+  .refine((data) => data.pin === data.confirmPin, {
+    message: "PINs don't match",
+    path: ['confirmPin'],
+  });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: "",
-      mobile: "",
-      pin: "",
-      confirmPin: "",
+      name: '',
+      mobile: '',
+      pin: '',
+      confirmPin: '',
     },
   });
 
   const onSubmit = (data: RegisterFormValues) => {
-    console.log("Registration submitted", data);
-    // In a real app, you would register the user.
-    // For this example, we'll just log it and redirect to login.
+    setIsLoading(true);
+
+    if (isUserRegistered(data.mobile)) {
+        toast({
+            variant: 'destructive',
+            title: 'User Already Exists / उपयोगकर्ता पहले से मौजूद है',
+            description: 'This mobile number is already registered. Please log in. / यह मोबाइल नंबर पहले से पंजीकृत है। कृपया लॉग इन करें।',
+        });
+        setIsLoading(false);
+        return;
+    }
+
+    addCreditAccount({
+      name: data.name,
+      mobile: data.mobile,
+      pin: data.pin,
+    });
+
+    toast({
+      title: 'Registration Successful! / पंजीकरण सफल!',
+      description: 'Your account has been created. Please log in. / आपका खाता बन गया है। कृपया लॉग इन करें।',
+    });
+
     router.push('/login');
+    setIsLoading(false);
   };
 
   return (
@@ -106,7 +149,10 @@ export default function RegisterPage() {
               />
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full">Register / रजिस्टर करें</Button>
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Register / रजिस्टर करें
+              </Button>
               <div className="text-center text-sm">
                 Already have an account? / पहले से ही एक खाता है?{' '}
                 <Link href="/login" className="underline">

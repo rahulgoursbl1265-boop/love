@@ -1,92 +1,9 @@
-
 import type { Product, CreditAccount } from '@/types';
 
+// In-memory data store. In a real application, this would be a database.
 let products: Product[] = [
-  {
-    id: 'prod_001',
-    name: 'Classic Leather Wallet',
-    description:
-      'A timeless leather wallet with a modern touch. Handcrafted from premium full-grain leather, it features multiple card slots, a spacious bill compartment, and a sleek design that fits comfortably in your pocket.',
-    price: 49.99,
-    originalPrice: 75.0,
-    images: [
-      'https://picsum.photos/seed/p1-1/600/600',
-      'https://picsum.photos/seed/p1-2/600/600',
-      'https://picsum.photos/seed/p1-3/600/600',
-    ],
-    category: 'Accessories',
-    rating: 4.5,
-    reviews: [
-      { user: 'Amit', comment: 'Great quality and looks amazing!', rating: 5 },
-      { user: 'Priya', comment: 'Very stylish and functional.', rating: 4 },
-    ],
-    quantity: 25,
-  },
-  {
-    id: 'prod_002',
-    name: 'Smart Home Hub',
-    description:
-      'The central nervous system of your smart home. Control your lights, thermostat, security cameras, and more, all from a single, intuitive interface. Voice-controlled and compatible with all major smart device ecosystems.',
-    price: 129.99,
-    images: [
-      'https://picsum.photos/seed/p2-1/600/600',
-      'https://picsum.photos/seed/p2-2/600/600',
-    ],
-    category: 'Electronics',
-    rating: 4.8,
-    reviews: [
-      { user: 'Sanjay', comment: 'Made my life so much easier!', rating: 5 },
-      { user: 'Meera', comment: 'Setup was a breeze.', rating: 5 },
-    ],
-    quantity: 10,
-  },
-  {
-    id: 'prod_003',
-    name: 'Gourmet Coffee Blend',
-    description:
-      'A rich and aromatic blend of hand-picked Arabica beans from the finest coffee-growing regions. Expertly roasted to bring out notes of chocolate, caramel, and a hint of citrus. Perfect for a morning boost or an afternoon treat.',
-    price: 18.5,
-    images: ['https://picsum.photos/seed/p3-1/600/600'],
-    category: 'Groceries',
-    rating: 4.7,
-    reviews: [
-      { user: 'Rahul', comment: 'The best coffee I have ever had!', rating: 5 },
-    ],
-    quantity: 50,
-  },
-  {
-    id: 'prod_004',
-    name: 'Wireless Noise-Cancelling Headphones',
-    description:
-      'Immerse yourself in pure sound. These headphones feature state-of-the-art noise-cancellation technology, plush earcups for all-day comfort, and a 30-hour battery life. Crystal-clear audio for music and calls.',
-    price: 199.99,
-    originalPrice: 249.99,
-    images: [
-      'https://picsum.photos/seed/p4-1/600/600',
-      'https://picsum.photos/seed/p4-2/600/600',
-    ],
-    category: 'Electronics',
-    rating: 4.9,
-    reviews: [
-      { user: 'Anjali', comment: 'Incredible sound quality!', rating: 5 },
-      { user: 'Vikram', comment: 'Worth every penny.', rating: 5 },
-    ],
-    quantity: 15,
-  },
-   {
-    id: 'prod_005',
-    name: 'Organic Green Tea',
-    description: 'A refreshing and healthy green tea, packed with antioxidants. Sourced from organic tea gardens, this tea has a delicate flavor and a smooth finish. Enjoy a moment of calm and wellness with every cup.',
-    price: 12.99,
-    images: ['https://picsum.photos/seed/p5-1/600/600'],
-    category: 'Groceries',
-    rating: 4.6,
-    reviews: [
-      { user: 'Sunita', comment: 'Very refreshing and light.', rating: 5 },
-      { user: 'Rajesh', comment: 'My new favorite green tea.', rating: 4 },
-    ],
-    quantity: 40,
-  },
+  // Sample products can be added here if needed for a clean slate,
+  // or this can be left empty to start with no products.
 ];
 
 
@@ -96,6 +13,7 @@ let creditAccounts: CreditAccount[] = [
     { id: 'user_3', name: 'Charlie', balance: 4800.75, limit: 10000.00, mobile: '7654321098', pin: '112233' },
 ];
 
+// Product Functions
 export function getProducts() {
   return products;
 }
@@ -106,12 +24,12 @@ export function getProductById(id: string) {
 
 export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'reviews'>) {
   const newProduct: Product = {
-    id: `prod_${String(products.length + 1 + Math.random()).padStart(3, '0')}`,
+    id: `prod_${String(new Date().getTime()).slice(-6)}`, // More unique ID
     ...newProductData,
-    rating: 0, // New products start with 0 rating
-    reviews: [], // New products start with no reviews
+    rating: 0, 
+    reviews: [],
   };
-  products.unshift(newProduct); // Add to the beginning of the array
+  products.unshift(newProduct);
   return newProduct;
 }
 
@@ -133,9 +51,29 @@ export function deleteProduct(id: string) {
   return false;
 }
 
-
+// Credit Account (User) Functions
 export function getCreditAccounts() {
     return creditAccounts;
+}
+
+export function isUserRegistered(mobile: string): boolean {
+    return creditAccounts.some(acc => acc.mobile === mobile);
+}
+
+export function findUserByCredentials(mobile: string, pin: string): CreditAccount | undefined {
+    return creditAccounts.find(acc => acc.mobile === mobile && acc.pin === pin);
+}
+
+
+export function addCreditAccount(accountData: Omit<CreditAccount, 'id' | 'balance' | 'limit'>) {
+    const newAccount: CreditAccount = {
+        id: `user_${String(new Date().getTime()).slice(-6)}`,
+        balance: 0,
+        limit: 1000, // Default credit limit
+        ...accountData,
+    };
+    creditAccounts.push(newAccount);
+    return newAccount;
 }
 
 export function updateCreditAccount(accountData: CreditAccount) {
@@ -150,7 +88,12 @@ export function updateCreditAccount(accountData: CreditAccount) {
 export function updateCreditAccountBalance(userId: string, amount: number) {
     const account = creditAccounts.find(acc => acc.id === userId);
     if (account) {
-        account.balance -= amount;
+        // Check if the purchase exceeds the credit limit
+        if (account.balance + amount > account.limit) {
+            console.warn(`Purchase for user ${userId} exceeds credit limit.`);
+            return false; // Or handle this case as needed
+        }
+        account.balance += amount; // We should be increasing the balance (debt)
         console.log(`Updated balance for ${account.name}: ${account.balance}`);
         return true;
     }
