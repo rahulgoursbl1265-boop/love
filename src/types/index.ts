@@ -28,3 +28,13 @@ export interface CreditAccount {
   mobile: string;
   pin: string;
 }
+
+export interface UpiTransaction {
+  id: string;
+  userId: string;
+  userName: string;
+  userMobile: string;
+  amount: number;
+  timestamp: string;
+  status: 'pending' | 'received' | 'not_received';
+}

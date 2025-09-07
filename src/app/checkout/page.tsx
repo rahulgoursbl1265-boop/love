@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { useEffect, useState } from 'react';
 import type { CreditAccount } from '@/types';
 import UpiQrCode from '@/components/UpiQrCode';
+import { addUpiTransaction } from '@/lib/products';
 
 const checkoutSchema = z.object({
   paymentMethod: z.enum(['cod', 'upi', 'credit'], {
@@ -43,52 +44,64 @@ export default function CheckoutPage() {
   });
 
   const onSubmit = (data: CheckoutFormValues) => {
-    // In a real app, you'd process the payment here.
-    const orderId = new Date().getTime();
+    const orderId = `order_${new Date().getTime()}`;
 
-    if (data.paymentMethod === 'credit') {
-       if (!currentUser) {
+    if (data.paymentMethod === 'credit' || data.paymentMethod === 'upi') {
+      if (!currentUser) {
         toast({
           variant: 'destructive',
           title: 'Not Logged In / लॉग इन नहीं है',
-          description: 'You must be logged in to use the credit payment method. / क्रेडिट भुगतान विधि का उपयोग करने के लिए आपको लॉग इन होना चाहिए।'
+          description: 'You must be logged in to use this payment method. / इस भुगतान विधि का उपयोग करने के लिए आपको लॉग इन होना चाहिए।',
         });
         router.push('/login');
         return;
       }
+    }
+
+    if (data.paymentMethod === 'credit') {
       const creditRequest = {
-        id: orderId,
-        userId: currentUser.id,
-        userName: currentUser.name,
+        id: Date.now(),
+        userId: currentUser!.id,
+        userName: currentUser!.name,
         amount: cartTotal,
         timestamp: new Date().toISOString(),
       };
       const existingRequests = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
       localStorage.setItem('newCreditRequests', JSON.stringify([...existingRequests, creditRequest]));
-      // Dispatch a custom event that the notifier can listen to.
-      // This is more reliable across different browser behaviors with 'storage' event.
       window.dispatchEvent(new CustomEvent('credit-request-made'));
       toast({
         title: 'Credit Request Submitted / क्रेडिट अनुरोध सबमिट किया गया',
         description: 'Your request is pending admin approval. / आपका अनुरोध व्यवस्थापक अनुमोदन के लिए लंबित है।',
       });
-    } else {
-       const newOrder = {
+    } else if (data.paymentMethod === 'upi') {
+        addUpiTransaction({
+            id: orderId,
+            userId: currentUser!.id,
+            userName: currentUser!.name,
+            userMobile: currentUser!.mobile,
+            amount: cartTotal,
+            timestamp: new Date().toISOString(),
+        });
+        window.dispatchEvent(new Event('upi-transaction-made'));
+         toast({
+            title: 'Order Pending Confirmation',
+            description: 'Your order is placed. Please complete the payment. The admin will confirm it shortly.',
+        });
+    } else { // COD
+      const newOrder = {
         id: orderId,
         message: `New order received for ₹${cartTotal.toFixed(2)} / ₹${cartTotal.toFixed(2)} के लिए नया ऑर्डर प्राप्त हुआ`,
         timestamp: new Date().toISOString(),
-        items: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
+        items: cartItems.map((item) => ({ name: item.product.name, quantity: item.quantity })),
       };
-      // Use localStorage to "notify" other tabs/windows (like the admin panel)
       const existingOrders = JSON.parse(localStorage.getItem('newOrderAlerts') || '[]');
       localStorage.setItem('newOrderAlerts', JSON.stringify([...existingOrders, newOrder]));
       window.dispatchEvent(new Event('storage'));
-       toast({
+      toast({
         title: 'Order Placed! / आदेश दिया!',
         description: 'Thank you for your purchase. / आपकी खरीद के लिए धन्यवाद।',
       });
     }
-
 
     clearCart();
     router.push('/');
@@ -154,7 +167,7 @@ export default function CheckoutPage() {
                     </FormItem>
                   )}
                 />
-                 {paymentMethod === 'upi' && (
+                {paymentMethod === 'upi' && (
                   <div className="mt-6">
                     <UpiQrCode
                       upiId="Q851938713@ybl"

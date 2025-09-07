@@ -1,10 +1,10 @@
 
-import type { Product, CreditAccount } from '@/types';
+import type { Product, CreditAccount, UpiTransaction } from '@/types';
 
 // In-memory data store. In a real application, this would be a database.
 const initialProducts: Product[] = [];
-
 const initialCreditAccounts: CreditAccount[] = [];
+const initialUpiTransactions: UpiTransaction[] = [];
 
 
 const isServer = typeof window === 'undefined';
@@ -81,8 +81,6 @@ export function deleteProduct(id: string): boolean {
 
 // Credit Account (User) Functions
 export function getCreditAccounts(): CreditAccount[] {
-    // We explicitly keep the initialCreditAccounts empty to ensure no mock data.
-    // Registered users are saved to and retrieved from local storage.
     return getStoredData('creditAccounts', initialCreditAccounts);
 }
 
@@ -142,6 +140,33 @@ export function updateCreditAccountBalance(userId: string, amount: number): bool
         }
         account.balance += amount;
         setStoredData('creditAccounts', accounts);
+        return true;
+    }
+    return false;
+}
+
+// UPI Transaction Functions
+export function getUpiTransactions(): UpiTransaction[] {
+    return getStoredData('upiTransactions', initialUpiTransactions);
+}
+
+export function addUpiTransaction(transactionData: Omit<UpiTransaction, 'status'>): UpiTransaction {
+    const transactions = getUpiTransactions();
+    const newTransaction: UpiTransaction = {
+        ...transactionData,
+        status: 'pending',
+    };
+    const updatedTransactions = [newTransaction, ...transactions];
+    setStoredData('upiTransactions', updatedTransactions);
+    return newTransaction;
+}
+
+export function updateUpiTransactionStatus(transactionId: string, status: 'received' | 'not_received'): boolean {
+    let transactions = getUpiTransactions();
+    const transactionIndex = transactions.findIndex(t => t.id === transactionId);
+    if (transactionIndex !== -1) {
+        transactions[transactionIndex].status = status;
+        setStoredData('upiTransactions', transactions);
         return true;
     }
     return false;

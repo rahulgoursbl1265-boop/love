@@ -12,10 +12,10 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { CreditAccount } from '@/types';
-import { getCreditAccounts, deleteCreditAccount } from '@/lib/products';
+import type { CreditAccount, UpiTransaction } from '@/types';
+import { getCreditAccounts, deleteCreditAccount, getUpiTransactions, updateUpiTransactionStatus } from '@/lib/products';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Search, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Search, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,29 +37,35 @@ import {
 import ManageCreditDialog from '@/components/admin/ManageCreditDialog';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { format } from 'date-fns';
 
 
 export default function PaymentsPage() {
-  const upiTransactions: any[] = [];
-
   const { toast } = useToast();
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
+  const [upiTransactions, setUpiTransactions] = useState<UpiTransaction[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<CreditAccount | null>(null);
   const [accountToDelete, setAccountToDelete] = useState<CreditAccount | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const fetchAccounts = () => {
+  const fetchAllData = () => {
     setAccounts(getCreditAccounts());
+    setUpiTransactions(getUpiTransactions());
   };
 
   useEffect(() => {
-    fetchAccounts();
-    const refetchData = () => fetchAccounts();
-    window.addEventListener('credit-update', refetchData);
+    fetchAllData();
+    const refetchCredit = () => setAccounts(getCreditAccounts());
+    const refetchUpi = () => setUpiTransactions(getUpiTransactions());
+    
+    window.addEventListener('credit-update', refetchCredit);
+    window.addEventListener('upi-transaction-made', refetchUpi);
+    
     return () => {
-      window.removeEventListener('credit-update', refetchData);
+      window.removeEventListener('credit-update', refetchCredit);
+      window.removeEventListener('upi-transaction-made', refetchUpi);
     };
   }, []);
   
@@ -67,9 +73,12 @@ export default function PaymentsPage() {
     account.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     account.mobile.includes(searchTerm)
   );
+  
+  const pendingUpiTransactions = upiTransactions.filter(t => t.status === 'pending');
+  const completedUpiTransactions = upiTransactions.filter(t => t.status !== 'pending');
+
 
   const openWhatsApp = (mobile: string) => {
-    // Assuming mobile number is 10 digits and country code is +91
     const whatsappUrl = `https://wa.me/91${mobile}?text=${encodeURIComponent('Gentle reminder: Your credit payment is due. / विनम्र अनुस्मारक: आपका क्रेडिट भुगतान देय है।')}`;
     window.open(whatsappUrl, '_blank');
   };
@@ -80,7 +89,7 @@ export default function PaymentsPage() {
   };
   
   const handleAccountUpdate = () => {
-    fetchAccounts();
+    fetchAllData();
     window.dispatchEvent(new Event('credit-update'));
   }
 
@@ -97,7 +106,7 @@ export default function PaymentsPage() {
             title: 'User Deleted / उपयोगकर्ता हटा दिया गया',
             description: `${accountToDelete.name} has been permanently deleted. / ${accountToDelete.name} को स्थायी रूप से हटा दिया गया है।`
         });
-        fetchAccounts();
+        fetchAllData();
         window.dispatchEvent(new Event('credit-update'));
     } else {
         toast({
@@ -110,6 +119,23 @@ export default function PaymentsPage() {
     setAccountToDelete(null);
   };
 
+  const handleUpiConfirmation = (transactionId: string, status: 'received' | 'not_received') => {
+    const success = updateUpiTransactionStatus(transactionId, status);
+    if (success) {
+        toast({
+            title: `Payment ${status === 'received' ? 'Confirmed' : 'Rejected'}`,
+            description: `The transaction has been updated.`
+        });
+        fetchAllData();
+    } else {
+         toast({
+            variant: 'destructive',
+            title: 'Update Failed',
+            description: `Could not update the transaction.`
+        });
+    }
+  }
+
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Payments / भुगतान</h1>
@@ -119,41 +145,83 @@ export default function PaymentsPage() {
           <TabsTrigger value="credit">Credit Accounts / क्रेडिट खाते</TabsTrigger>
         </TabsList>
         <TabsContent value="upi">
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent UPI Transactions / हाल के UPI लेनदेन</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {upiTransactions.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Transaction ID / लेनदेन आईडी</TableHead>
-                      <TableHead>Amount / राशि</TableHead>
-                      <TableHead>Status / स्थिति</TableHead>
-                      <TableHead>Date / दिनांक</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {upiTransactions.map((txn) => (
-                      <TableRow key={txn.id}>
-                        <TableCell className="font-mono">{txn.id}</TableCell>
-                        <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
-                        <TableCell>
-                          <Badge variant={txn.status === 'Success' ? 'secondary' : 'destructive'}>
-                            {txn.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{txn.date}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              ) : (
-                <p className="text-muted-foreground">No UPI transactions yet. / अभी तक कोई UPI लेनदेन नहीं हुआ है।</p>
-              )}
-            </CardContent>
-          </Card>
+          <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                <CardTitle>Pending UPI Payments / लंबित UPI भुगतान</CardTitle>
+                </CardHeader>
+                <CardContent>
+                {pendingUpiTransactions.length > 0 ? (
+                    <Table>
+                    <TableHeader>
+                        <TableRow>
+                        <TableHead>User / उपयोगकर्ता</TableHead>
+                        <TableHead>Mobile / मोबाइल</TableHead>
+                        <TableHead>Amount / राशि</TableHead>
+                        <TableHead>Date / दिनांक</TableHead>
+                        <TableHead className="text-right">Actions / क्रियाएँ</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {pendingUpiTransactions.map((txn) => (
+                        <TableRow key={txn.id}>
+                            <TableCell>{txn.userName}</TableCell>
+                            <TableCell>{txn.userMobile}</TableCell>
+                            <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
+                            <TableCell>{format(new Date(txn.timestamp), 'PPpp')}</TableCell>
+                            <TableCell className="text-right space-x-2">
+                                <Button size="sm" onClick={() => handleUpiConfirmation(txn.id, 'received')}>
+                                    <CheckCircle className="mr-2 h-4 w-4" /> Confirm
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => handleUpiConfirmation(txn.id, 'not_received')}>
+                                    <XCircle className="mr-2 h-4 w-4" /> Reject
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                        ))}
+                    </TableBody>
+                    </Table>
+                ) : (
+                    <p className="text-muted-foreground">No pending UPI transactions. / कोई लंबित UPI लेनदेन नहीं है।</p>
+                )}
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                <CardTitle>Completed UPI Transactions / पूर्ण UPI लेनदेन</CardTitle>
+                </CardHeader>
+                <CardContent>
+                {completedUpiTransactions.length > 0 ? (
+                    <Table>
+                    <TableHeader>
+                        <TableRow>
+                        <TableHead>User / उपयोगकर्ता</TableHead>
+                        <TableHead>Amount / राशि</TableHead>
+                        <TableHead>Status / स्थिति</TableHead>
+                        <TableHead>Date / दिनांक</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {completedUpiTransactions.map((txn) => (
+                        <TableRow key={txn.id}>
+                            <TableCell>{txn.userName}</TableCell>
+                            <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
+                            <TableCell>
+                                <Badge variant={txn.status === 'received' ? 'secondary' : 'destructive'}>
+                                {txn.status}
+                                </Badge>
+                            </TableCell>
+                            <TableCell>{format(new Date(txn.timestamp), 'PPpp')}</TableCell>
+                        </TableRow>
+                        ))}
+                    </TableBody>
+                    </Table>
+                ) : (
+                    <p className="text-muted-foreground">No completed UPI transactions yet. / अभी तक कोई पूर्ण UPI लेनदेन नहीं हुआ है।</p>
+                )}
+                </CardContent>
+            </Card>
+          </div>
         </TabsContent>
         <TabsContent value="credit">
           <Card>
