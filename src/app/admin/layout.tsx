@@ -12,7 +12,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone, Banknote, Users } from 'lucide-react';
+import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone, Banknote, Users, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
 import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
