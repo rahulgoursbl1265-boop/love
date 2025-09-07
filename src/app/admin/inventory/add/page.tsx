@@ -17,6 +17,8 @@ import Image from 'next/image';
 import { generateProductDetails } from '@/ai/flows/product-generator';
 import { Skeleton } from '@/components/ui/skeleton';
 
+export const maxDuration = 60; // 1 minute
+
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required'),
   description: z.string().min(1, 'Description is required'),
