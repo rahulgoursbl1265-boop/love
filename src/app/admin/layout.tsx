@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Sidebar,
   SidebarContent,
@@ -9,17 +12,42 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Home, ShoppingBag, CreditCard, Package2 } from 'lucide-react';
+import { Home, ShoppingBag, CreditCard, Package2, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
 import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
-
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const adminLoggedIn = sessionStorage.getItem('isAdminLoggedIn');
+    if (adminLoggedIn !== 'true') {
+      router.replace('/admin/login');
+    } else {
+      setIsAdmin(true);
+    }
+  }, [router, pathname]);
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('isAdminLoggedIn');
+    router.replace('/admin/login');
+  };
+  
+  // Don't render layout for login page or if not admin
+  if (pathname === '/admin/login' || !isAdmin) {
+    return <>{children}</>;
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -32,7 +60,7 @@ export default function AdminLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={pathname === '/admin'}>
                 <Link href="/admin">
                   <Home />
                   Dashboard
@@ -40,7 +68,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={pathname.startsWith('/admin/inventory')}>
                 <Link href="/admin/inventory">
                   <ShoppingBag />
                   Inventory
@@ -48,7 +76,7 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild isActive={pathname === '/admin/payments'}>
                 <Link href="/admin/payments">
                   <CreditCard />
                   Payments
@@ -57,6 +85,12 @@ export default function AdminLayout({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
+        <SidebarHeader>
+          <Button variant="ghost" onClick={handleLogout} className="w-full justify-start">
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </SidebarHeader>
       </Sidebar>
       <SidebarInset>
         <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-6">
