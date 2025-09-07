@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { CreditAccount } from '@/types';
 import { getCreditAccounts } from '@/lib/products';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, Search } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import ManageCreditDialog from '@/components/admin/ManageCreditDialog';
+import { Input } from '@/components/ui/input';
 
 
 export default function PaymentsPage() {
@@ -36,6 +37,7 @@ export default function PaymentsPage() {
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<CreditAccount | null>(null);
   const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchAccounts = () => {
     setAccounts(getCreditAccounts());
@@ -49,6 +51,11 @@ export default function PaymentsPage() {
       window.removeEventListener('credit-update', refetchData);
     };
   }, []);
+  
+  const filteredAccounts = accounts.filter(account =>
+    account.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    account.mobile.includes(searchTerm)
+  );
 
   const openWhatsApp = (mobile: string) => {
     // Assuming mobile number is 10 digits and country code is +91
@@ -110,7 +117,19 @@ export default function PaymentsPage() {
         <TabsContent value="credit">
           <Card>
             <CardHeader>
-              <CardTitle>Credit Account Balances</CardTitle>
+                <div className="flex justify-between items-center">
+                    <CardTitle>Credit Account Balances</CardTitle>
+                    <div className="relative w-full max-w-sm">
+                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                        <Input
+                        type="search"
+                        placeholder="Search by name or mobile..."
+                        className="w-full pl-8"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
             </CardHeader>
             <CardContent>
               <Table>
@@ -126,7 +145,7 @@ export default function PaymentsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {accounts.map((acc) => (
+                  {filteredAccounts.map((acc) => (
                     <TableRow key={acc.id}>
                       <TableCell>{acc.name}</TableCell>
                       <TableCell>${acc.balance.toFixed(2)}</TableCell>
