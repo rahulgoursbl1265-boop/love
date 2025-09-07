@@ -11,6 +11,7 @@ export interface Product {
     comment: string;
     rating: number;
   }[];
+  quantity: number;
 }
 
 export interface CartItem {

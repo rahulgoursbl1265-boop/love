@@ -41,6 +41,7 @@ export default function InventoryPage() {
               </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
+              <TableHead>Stock</TableHead>
               <TableHead className="hidden md:table-cell">Price</TableHead>
               <TableHead className="hidden md:table-cell">Rating</TableHead>
               <TableHead>
@@ -64,6 +65,7 @@ export default function InventoryPage() {
                 <TableCell>
                   <Badge variant="outline">{product.category}</Badge>
                 </TableCell>
+                 <TableCell>{product.quantity}</TableCell>
                 <TableCell className="hidden md:table-cell">
                   ${product.price.toFixed(2)}
                 </TableCell>

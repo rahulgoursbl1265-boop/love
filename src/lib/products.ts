@@ -14,6 +14,7 @@ const products: Product[] = [
       { user: 'Alice', comment: 'Absolutely stunning! Looks great on my mantlepiece.', rating: 5 },
       { user: 'Bob', comment: 'Good quality, but a bit smaller than I expected.', rating: 4 },
     ],
+    quantity: 15,
   },
   {
     id: 'prod_002',
@@ -27,6 +28,7 @@ const products: Product[] = [
       { user: 'Charlie', comment: 'My back pain is gone! Worth every penny.', rating: 5 },
       { user: 'Diana', comment: 'Very comfortable and easy to assemble.', rating: 5 },
     ],
+    quantity: 10,
   },
   {
     id: 'prod_003',
@@ -39,6 +41,7 @@ const products: Product[] = [
     reviews: [
       { user: 'Eve', comment: 'The noise cancellation is mind-blowing.', rating: 5 },
     ],
+    quantity: 25,
   },
   {
     id: 'prod_004',
@@ -52,6 +55,7 @@ const products: Product[] = [
         { user: 'Frank', comment: 'A cool gadget that actually helps me drink more water.', rating: 5 },
         { user: 'Grace', comment: 'The glowing reminder is very effective!', rating: 4 },
     ],
+    quantity: 30,
   },
   {
     id: 'prod_005',
@@ -62,6 +66,7 @@ const products: Product[] = [
     category: 'Musical Instruments',
     rating: 4.7,
     reviews: [],
+    quantity: 5,
   },
   {
     id: 'prod_006',
@@ -72,6 +77,7 @@ const products: Product[] = [
     category: 'Travel',
     rating: 4.8,
     reviews: [],
+    quantity: 8,
   },
   {
     id: 'prod_007',
@@ -82,6 +88,7 @@ const products: Product[] = [
     category: 'Food & Drink',
     rating: 4.9,
     reviews: [],
+    quantity: 50,
   },
   {
     id: 'prod_008',
@@ -92,6 +99,7 @@ const products: Product[] = [
     category: 'Kitchen',
     rating: 4.9,
     reviews: [],
+    quantity: 12,
   },
 ];
 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, ChangeEvent } from 'react';
@@ -94,7 +93,7 @@ export default function AddProductPage() {
       description: data.description,
       category: data.category,
       price: data.price,
-      // For now, we'll use the uploaded image. A real app might handle multiple images.
+      quantity: data.quantity,
       images: data.imageDataUri ? [data.imageDataUri] : ['https://placehold.co/600x600/EEE/31343C?text=No%20Image'],
     });
 
