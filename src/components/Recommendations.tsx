@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useEffect } from 'react';
 import { getProductById, getProducts } from '@/lib/products';
@@ -42,8 +42,8 @@ export default function Recommendations() {
         setRecommendedProducts(products);
 
       } catch (error) {
-        console.error("Failed to fetch recommendations:", error);
-        // Fallback to random products on error
+        console.error("AI recommendations failed, showing fallback. Error:", error);
+        // Fallback to a slice of all products on error
         const allProducts = getProducts().slice(0, 4);
         setRecommendedProducts(allProducts);
       } finally {
