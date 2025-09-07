@@ -52,7 +52,14 @@ const productRecommendationsFlow = ai.defineFlow(
     outputSchema: ProductRecommendationsOutputSchema,
   },
   async input => {
-    const { output } = await productRecommendationsPrompt(input);
-    return output!;
+    try {
+      const { output } = await productRecommendationsPrompt(input);
+      return output!;
+    } catch (error) {
+      console.error('Error getting product recommendations:', error);
+      // Return an empty list of recommendations if the AI call fails.
+      // The frontend will handle this gracefully by showing fallback products.
+      return { recommendedProducts: [] };
+    }
   }
 );
