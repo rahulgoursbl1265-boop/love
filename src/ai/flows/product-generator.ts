@@ -44,7 +44,7 @@ const productGeneratorFlow = ai.defineFlow(
   },
   async (input) => {
     // Call the Gemini model with the image and text prompt
-    const { media } = await ai.generate({
+    const { text, media } = await ai.generate({
       model: 'googleai/gemini-2.5-flash-image-preview', // Use the image-to-image model
       prompt: [
         { media: { url: input.photoDataUri } },
@@ -65,13 +65,13 @@ const productGeneratorFlow = ai.defineFlow(
       },
     });
 
-    if (!media || !media.url || !media.text) {
+    if (!media || !media.url || !text) {
         throw new Error('Failed to generate product details from the image.');
     }
 
     // Since the model doesn't return structured JSON directly in this mode,
     // we need to parse the text output.
-    const textOutput = media.text;
+    const textOutput = text;
     const lines = textOutput.split('\n').filter(line => line.trim() !== '');
     
     // A simple parser assuming the model follows instructions and returns details line-by-line
