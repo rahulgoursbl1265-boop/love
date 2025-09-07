@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Home, ShoppingBag, CreditCard, Package2 } from 'lucide-react';
 import Link from 'next/link';
+import OrderNotifier from '@/components/admin/OrderNotifier';
+
 
 export default function AdminLayout({
   children,
@@ -61,6 +63,7 @@ export default function AdminLayout({
             <div className="flex-1">
                 {/* You can add a page title here if needed */}
             </div>
+            <OrderNotifier />
         </header>
         <main className="flex-1 p-6">{children}</main>
       </SidebarInset>

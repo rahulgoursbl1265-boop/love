@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
 
 const checkoutSchema = z.object({
-  paymentMethod: z.enum(["cod", "upi", "credit"], {
-    required_error: "You need to select a payment method.",
+  paymentMethod: z.enum(['cod', 'upi', 'credit'], {
+    required_error: 'You need to select a payment method.',
   }),
   upiId: z.string().optional(),
 });
@@ -33,16 +33,30 @@ export default function CheckoutPage() {
   });
 
   const onSubmit = (data: CheckoutFormValues) => {
-    console.log(data); // In a real app, you'd process the payment here.
+    // In a real app, you'd process the payment here.
+    const newOrder = {
+      id: new Date().getTime(),
+      message: `New order received for $${cartTotal.toFixed(2)}`,
+      timestamp: new Date().toISOString(),
+      items: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
+    };
+
+    // Use localStorage to "notify" other tabs/windows (like the admin panel)
+    const existingOrders = JSON.parse(localStorage.getItem('newOrderAlerts') || '[]');
+    localStorage.setItem('newOrderAlerts', JSON.stringify([...existingOrders, newOrder]));
+    // This custom event is to notify components on the *same* page.
+    window.dispatchEvent(new Event('storage'));
+
     toast({
-      title: "Order Placed!",
-      description: "Thank you for your purchase.",
+      title: 'Order Placed!',
+      description: 'Thank you for your purchase.',
     });
+
     clearCart();
     router.push('/');
   };
-  
-  const paymentMethod = form.watch("paymentMethod");
+
+  const paymentMethod = form.watch('paymentMethod');
 
   if (cartItems.length === 0) {
     return (
@@ -82,25 +96,19 @@ export default function CheckoutPage() {
                             <FormControl>
                               <RadioGroupItem value="cod" />
                             </FormControl>
-                            <FormLabel className="font-normal">
-                              Cash on Delivery
-                            </FormLabel>
+                            <FormLabel className="font-normal">Cash on Delivery</FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
                             <FormControl>
                               <RadioGroupItem value="upi" />
                             </FormControl>
-                            <FormLabel className="font-normal">
-                              UPI
-                            </FormLabel>
+                            <FormLabel className="font-normal">UPI</FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0 rounded-md border p-4">
                             <FormControl>
                               <RadioGroupItem value="credit" />
                             </FormControl>
-                            <FormLabel className="font-normal">
-                              Credit Account
-                            </FormLabel>
+                            <FormLabel className="font-normal">Credit Account</FormLabel>
                           </FormItem>
                         </RadioGroup>
                       </FormControl>
@@ -108,7 +116,7 @@ export default function CheckoutPage() {
                     </FormItem>
                   )}
                 />
-                 {paymentMethod === 'upi' && (
+                {paymentMethod === 'upi' && (
                   <FormField
                     control={form.control}
                     name="upiId"
@@ -127,16 +135,18 @@ export default function CheckoutPage() {
               </CardContent>
             </Card>
           </div>
-          
+
           <div className="lg:col-span-1">
             <Card>
               <CardHeader>
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {cartItems.map(item => (
+                {cartItems.map((item) => (
                   <div key={item.product.id} className="flex justify-between items-start text-sm">
-                    <span className="font-medium pr-2">{item.product.name} x {item.quantity}</span>
+                    <span className="font-medium pr-2">
+                      {item.product.name} x {item.quantity}
+                    </span>
                     <span className="text-right">${(item.product.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
@@ -147,7 +157,9 @@ export default function CheckoutPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                 <Button type="submit" size="lg" className="w-full">Place Order</Button>
+                <Button type="submit" size="lg" className="w-full">
+                  Place Order
+                </Button>
               </CardFooter>
             </Card>
           </div>
