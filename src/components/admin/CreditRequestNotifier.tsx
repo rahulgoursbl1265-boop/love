@@ -49,6 +49,7 @@ export default function CreditRequestNotifier() {
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleResponse = (accepted: boolean) => {

@@ -53,6 +53,7 @@ export default function LoginPage() {
     const user = findUserByCredentials(data.mobile, data.pin);
 
     if (user) {
+      sessionStorage.setItem('currentUser', JSON.stringify(user));
       toast({
         title: 'Login Successful / लॉगिन सफल',
         description: `Welcome back, ${user.name}! / वापस स्वागत है, ${user.name}!`,

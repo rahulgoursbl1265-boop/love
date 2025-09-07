@@ -13,6 +13,8 @@ import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
+import type { CreditAccount } from '@/types';
 
 const checkoutSchema = z.object({
   paymentMethod: z.enum(['cod', 'upi', 'credit'], {
@@ -27,6 +29,14 @@ export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const { toast } = useToast();
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<CreditAccount | null>(null);
+
+  useEffect(() => {
+    const user = sessionStorage.getItem('currentUser');
+    if (user) {
+      setCurrentUser(JSON.parse(user));
+    }
+  }, []);
 
   const form = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutSchema),
@@ -37,10 +47,19 @@ export default function CheckoutPage() {
     const orderId = new Date().getTime();
 
     if (data.paymentMethod === 'credit') {
+       if (!currentUser) {
+        toast({
+          variant: 'destructive',
+          title: 'Not Logged In / लॉग इन नहीं है',
+          description: 'You must be logged in to use the credit payment method. / क्रेडिट भुगतान विधि का उपयोग करने के लिए आपको लॉग इन होना चाहिए।'
+        });
+        router.push('/login');
+        return;
+      }
       const creditRequest = {
         id: orderId,
-        userId: 'user_2', // Mock user ID, in a real app this would be the logged-in user
-        userName: 'Bob', // Mock user name
+        userId: currentUser.id,
+        userName: currentUser.name,
         amount: cartTotal,
         timestamp: new Date().toISOString(),
       };
