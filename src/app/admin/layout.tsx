@@ -12,6 +12,7 @@ import {
 import { Home, ShoppingBag, CreditCard, Package2 } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
+import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
 
 
 export default function AdminLayout({
@@ -63,7 +64,10 @@ export default function AdminLayout({
             <div className="flex-1">
                 {/* You can add a page title here if needed */}
             </div>
-            <OrderNotifier />
+             <div className="flex items-center gap-4">
+              <OrderNotifier />
+              <CreditRequestNotifier />
+            </div>
         </header>
         <main className="flex-1 p-6">{children}</main>
       </SidebarInset>

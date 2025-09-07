@@ -18,3 +18,10 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+export interface CreditAccount {
+  id: string;
+  name: string;
+  balance: number;
+  limit: number;
+}

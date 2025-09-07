@@ -3,7 +3,7 @@
 import { useCart } from '@/context/CartContext';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -34,23 +34,40 @@ export default function CheckoutPage() {
 
   const onSubmit = (data: CheckoutFormValues) => {
     // In a real app, you'd process the payment here.
-    const newOrder = {
-      id: new Date().getTime(),
-      message: `New order received for $${cartTotal.toFixed(2)}`,
-      timestamp: new Date().toISOString(),
-      items: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
-    };
+    const orderId = new Date().getTime();
 
-    // Use localStorage to "notify" other tabs/windows (like the admin panel)
-    const existingOrders = JSON.parse(localStorage.getItem('newOrderAlerts') || '[]');
-    localStorage.setItem('newOrderAlerts', JSON.stringify([...existingOrders, newOrder]));
-    // This custom event is to notify components on the *same* page.
-    window.dispatchEvent(new Event('storage'));
+    if (data.paymentMethod === 'credit') {
+      const creditRequest = {
+        id: orderId,
+        userId: 'user_2', // Mock user ID, in a real app this would be the logged-in user
+        userName: 'Bob', // Mock user name
+        amount: cartTotal,
+        timestamp: new Date().toISOString(),
+      };
+      const existingRequests = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
+      localStorage.setItem('newCreditRequests', JSON.stringify([...existingRequests, creditRequest]));
+      window.dispatchEvent(new Event('storage'));
+      toast({
+        title: 'Credit Request Submitted',
+        description: 'Your request is pending admin approval.',
+      });
+    } else {
+       const newOrder = {
+        id: orderId,
+        message: `New order received for $${cartTotal.toFixed(2)}`,
+        timestamp: new Date().toISOString(),
+        items: cartItems.map(item => ({ name: item.product.name, quantity: item.quantity })),
+      };
+      // Use localStorage to "notify" other tabs/windows (like the admin panel)
+      const existingOrders = JSON.parse(localStorage.getItem('newOrderAlerts') || '[]');
+      localStorage.setItem('newOrderAlerts', JSON.stringify([...existingOrders, newOrder]));
+      window.dispatchEvent(new Event('storage'));
+       toast({
+        title: 'Order Placed!',
+        description: 'Thank you for your purchase.',
+      });
+    }
 
-    toast({
-      title: 'Order Placed!',
-      description: 'Thank you for your purchase.',
-    });
 
     clearCart();
     router.push('/');

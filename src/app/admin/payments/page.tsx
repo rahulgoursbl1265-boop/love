@@ -1,3 +1,5 @@
+'use client';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -9,6 +11,8 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { CreditAccount } from '@/types';
+import { getCreditAccounts } from '@/lib/products';
 
 export default function PaymentsPage() {
   // Mock data for demonstration
@@ -18,16 +22,30 @@ export default function PaymentsPage() {
     { id: 'txn_3', amount: 79.00, status: 'Failed', date: '2023-10-25' },
   ];
 
-  const creditAccounts = [
-    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0 },
-    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0 },
-    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0 },
-  ];
+  const [accounts, setAccounts] = useState<CreditAccount[]>([]);
+
+  useEffect(() => {
+    // In a real app, this would be a fetch call.
+    // For now, we'll re-fetch from our mock data source to see updates.
+    const fetchAccounts = () => {
+        setAccounts(getCreditAccounts());
+    };
+    
+    fetchAccounts();
+
+    // Listen for custom event to refetch data
+    const refetchData = () => fetchAccounts();
+    window.addEventListener('credit-update', refetchData);
+
+    return () => {
+        window.removeEventListener('credit-update', refetchData);
+    };
+  }, []);
 
   return (
     <div>
       <h1 className="text-3xl font-bold mb-6">Payments</h1>
-      <Tabs defaultValue="upi">
+      <Tabs defaultValue="credit">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="upi">UPI Transactions</TabsTrigger>
           <TabsTrigger value="credit">Credit Accounts</TabsTrigger>
@@ -80,7 +98,7 @@ export default function PaymentsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {creditAccounts.map((acc) => (
+                  {accounts.map((acc) => (
                     <TableRow key={acc.id}>
                       <TableCell>{acc.name}</TableCell>
                       <TableCell>${acc.balance.toFixed(2)}</TableCell>

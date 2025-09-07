@@ -1,5 +1,5 @@
 
-import type { Product } from '@/types';
+import type { Product, CreditAccount } from '@/types';
 
 const products: Product[] = [
   {
@@ -103,6 +103,12 @@ const products: Product[] = [
   },
 ];
 
+const creditAccounts: CreditAccount[] = [
+    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0 },
+    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0 },
+    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0 },
+];
+
 export function getProducts() {
   return products;
 }
@@ -120,4 +126,19 @@ export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'revi
   };
   products.unshift(newProduct); // Add to the beginning of the array
   return newProduct;
+}
+
+
+export function getCreditAccounts() {
+    return creditAccounts;
+}
+
+export function updateCreditAccountBalance(userId: string, amount: number) {
+    const account = creditAccounts.find(acc => acc.id === userId);
+    if (account) {
+        account.balance += amount;
+        console.log(`Updated balance for ${account.name}: ${account.balance}`);
+        return true;
+    }
+    return false;
 }
