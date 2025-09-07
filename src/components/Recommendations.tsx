@@ -16,13 +16,13 @@ export default function Recommendations() {
     async function fetchRecommendations() {
       setIsLoading(true);
       try {
-        // In a real app, this would come from user session data
-        const mockHistory = {
-          browsingHistory: ['prod_001', 'prod_004'], 
-          purchaseHistory: ['prod_002']
+        // In a real app, this would come from user session data. For now, it's empty.
+        const userHistory = {
+          browsingHistory: [], 
+          purchaseHistory: []
         };
         
-        const recommendations = await getProductRecommendations(mockHistory);
+        const recommendations = await getProductRecommendations(userHistory);
         
         let products: Product[] = [];
         if (recommendations && recommendations.recommendedProducts) {
@@ -34,7 +34,7 @@ export default function Recommendations() {
         // If AI returns too few, fill with some other products
         if (products.length < 4) {
           const allProducts = getProducts();
-          const existingIds = new Set(products.map(p => p.id).concat(mockHistory.browsingHistory, mockHistory.purchaseHistory ?? []));
+          const existingIds = new Set(products.map(p => p.id).concat(userHistory.browsingHistory, userHistory.purchaseHistory ?? []));
           const fallbackProducts = allProducts.filter(p => !existingIds.has(p.id)).slice(0, 4 - products.length);
           products = [...products, ...fallbackProducts];
         }

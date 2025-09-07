@@ -40,11 +40,7 @@ import { useToast } from '@/hooks/use-toast';
 
 
 export default function PaymentsPage() {
-  const upiTransactions = [
-    { id: 'txn_1', amount: 299.99, status: 'Success', date: '2023-10-26' },
-    { id: 'txn_2', amount: 49.99, status: 'Success', date: '2023-10-25' },
-    { id: 'txn_3', amount: 79.00, status: 'Failed', date: '2023-10-25' },
-  ];
+  const upiTransactions: any[] = [];
 
   const { toast } = useToast();
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
@@ -128,30 +124,34 @@ export default function PaymentsPage() {
               <CardTitle>Recent UPI Transactions / हाल के UPI लेनदेन</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Transaction ID / लेनदेन आईडी</TableHead>
-                    <TableHead>Amount / राशि</TableHead>
-                    <TableHead>Status / स्थिति</TableHead>
-                    <TableHead>Date / दिनांक</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {upiTransactions.map((txn) => (
-                    <TableRow key={txn.id}>
-                      <TableCell className="font-mono">{txn.id}</TableCell>
-                      <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
-                      <TableCell>
-                        <Badge variant={txn.status === 'Success' ? 'secondary' : 'destructive'}>
-                          {txn.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{txn.date}</TableCell>
+              {upiTransactions.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Transaction ID / लेनदेन आईडी</TableHead>
+                      <TableHead>Amount / राशि</TableHead>
+                      <TableHead>Status / स्थिति</TableHead>
+                      <TableHead>Date / दिनांक</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {upiTransactions.map((txn) => (
+                      <TableRow key={txn.id}>
+                        <TableCell className="font-mono">{txn.id}</TableCell>
+                        <TableCell>₹{txn.amount.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Badge variant={txn.status === 'Success' ? 'secondary' : 'destructive'}>
+                            {txn.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{txn.date}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <p className="text-muted-foreground">No UPI transactions yet. / अभी तक कोई UPI लेनदेन नहीं हुआ है।</p>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
