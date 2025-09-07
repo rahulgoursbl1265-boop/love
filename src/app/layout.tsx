@@ -7,7 +7,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Teal Cart',
+  title: 'Raja Kirana Store',
   description: 'A modern e-commerce experience.',
 };
 

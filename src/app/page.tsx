@@ -10,7 +10,7 @@ export default function Home() {
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <header className="mb-8 text-center">
         <h1 className="text-4xl font-bold tracking-tight text-primary sm:text-5xl lg:text-6xl font-headline">
-          Welcome to Teal Cart
+          Welcome to Raja Kirana Store
         </h1>
         <p className="mt-4 text-lg text-foreground/80">
           Discover your next favorite thing.
