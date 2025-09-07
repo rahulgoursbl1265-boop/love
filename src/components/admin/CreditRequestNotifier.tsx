@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -21,42 +22,49 @@ interface CreditRequest {
   userId: string;
   userName: string;
   amount: number;
+  timestamp: string;
 }
 
 export default function CreditRequestNotifier() {
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
+  const [requests, setRequests] = useState<CreditRequest[]>([]);
   const [currentRequest, setCurrentRequest] = useState<CreditRequest | null>(null);
 
-  const handleStorageChange = () => {
-    const requests: CreditRequest[] = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
-    if (requests.length > 0) {
-      // Show one request at a time
-      const lastRequestId = sessionStorage.getItem('lastCreditRequestId');
-      const nextRequest = requests.find(r => String(r.id) !== lastRequestId);
+  const processRequests = () => {
+    const storedRequests: CreditRequest[] = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
+    setRequests(storedRequests);
 
-      if (nextRequest && !open) {
-        setCurrentRequest(nextRequest);
-        setOpen(true);
-      }
+    if (storedRequests.length > 0 && !currentRequest) {
+      setCurrentRequest(storedRequests[0]);
     }
   };
 
   useEffect(() => {
+    // Initial check
+    processRequests();
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'newCreditRequests') {
+        processRequests();
+      }
+    };
+
     window.addEventListener('storage', handleStorageChange);
-    handleStorageChange(); // Check on initial mount
+    // Also add a listener for the custom event from the checkout page
+    window.addEventListener('credit-request-made', processRequests);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('credit-request-made', processRequests);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [currentRequest]);
+
 
   const handleResponse = (accepted: boolean) => {
     if (!currentRequest) return;
 
     if (accepted) {
-      // Update credit balance
       const success = updateCreditAccountBalance(currentRequest.userId, currentRequest.amount);
       
       if (success) {
@@ -64,7 +72,6 @@ export default function CreditRequestNotifier() {
           title: 'Credit Approved / क्रेडिट स्वीकृत',
           description: `Credited ₹${currentRequest.amount.toFixed(2)} to ${currentRequest.userName}'s account. / ${currentRequest.userName} के खाते में ₹${currentRequest.amount.toFixed(2)} जमा किए गए।`,
         });
-        // Dispatch event to notify other components (like payments page)
         window.dispatchEvent(new Event('credit-update'));
       } else {
          toast({
@@ -81,19 +88,29 @@ export default function CreditRequestNotifier() {
       });
     }
 
-    // Mark this request as handled
-    const requests: CreditRequest[] = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
     const remainingRequests = requests.filter(r => r.id !== currentRequest.id);
     localStorage.setItem('newCreditRequests', JSON.stringify(remainingRequests));
-    sessionStorage.setItem('lastCreditRequestId', String(currentRequest.id));
     
-    setOpen(false);
-    setCurrentRequest(null);
+    // Immediately move to the next request if there is one
+    if (remainingRequests.length > 0) {
+      setRequests(remainingRequests);
+      setCurrentRequest(remainingRequests[0]);
+    } else {
+      setRequests([]);
+      setCurrentRequest(null);
+    }
   };
+  
+  const hasPendingRequests = requests.length > 0;
 
   return (
     <>
-      <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialog open={!!currentRequest} onOpenChange={(isOpen) => {
+        if (!isOpen && currentRequest) {
+            // This case handles closing the dialog without action, treat as reject.
+            handleResponse(false);
+        }
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>New Credit Request / नया क्रेडिट अनुरोध</AlertDialogTitle>
@@ -105,14 +122,19 @@ export default function CreditRequestNotifier() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => handleResponse(false)}>Reject / अस्वीकार</AlertDialogCancel>
-            <AlertDialogAction onClick={() => handleResponse(true)}>Accept / स्वीकार</AlertDialogAction>
+            <Button variant="outline" onClick={() => handleResponse(false)}>Reject / अस्वीकार</Button>
+            <Button onClick={() => handleResponse(true)}>Accept / स्वीकार</Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       
       <div className="relative">
          <CreditCard className="h-5 w-5 text-muted-foreground" />
+         {hasPendingRequests && (
+            <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-xs font-bold text-destructive-foreground">
+                {requests.length}
+            </span>
+         )}
       </div>
     </>
   );

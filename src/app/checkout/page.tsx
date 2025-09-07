@@ -65,7 +65,9 @@ export default function CheckoutPage() {
       };
       const existingRequests = JSON.parse(localStorage.getItem('newCreditRequests') || '[]');
       localStorage.setItem('newCreditRequests', JSON.stringify([...existingRequests, creditRequest]));
-      window.dispatchEvent(new Event('storage'));
+      // Dispatch a custom event that the notifier can listen to.
+      // This is more reliable across different browser behaviors with 'storage' event.
+      window.dispatchEvent(new CustomEvent('credit-request-made'));
       toast({
         title: 'Credit Request Submitted / क्रेडिट अनुरोध सबमिट किया गया',
         description: 'Your request is pending admin approval. / आपका अनुरोध व्यवस्थापक अनुमोदन के लिए लंबित है।',
