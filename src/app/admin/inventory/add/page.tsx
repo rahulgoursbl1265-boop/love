@@ -28,6 +28,10 @@ const productSchema = z.object({
     (a) => parseFloat(z.string().parse(a)),
     z.number().positive('Price must be a positive number')
   ),
+  originalPrice: z.preprocess(
+    (a) => (a === '' ? undefined : parseFloat(z.string().parse(a))),
+    z.number().positive('Original price must be a positive number').optional()
+  ),
   quantity: z.preprocess(
     (a) => parseInt(z.string().parse(a), 10),
     z.number().int().min(0, 'Quantity must be 0 or more')
@@ -104,6 +108,7 @@ export default function AddProductPage() {
       description: data.description,
       category: data.category,
       price: data.price,
+      originalPrice: data.originalPrice,
       quantity: data.quantity,
       images: data.imageDataUri ? [data.imageDataUri] : ['https://placehold.co/600x600/EEE/31343C?text=No%20Image'],
     });
@@ -154,19 +159,7 @@ export default function AddProductPage() {
             <Button type="button" variant="outline" className="w-full" onClick={() => setIsCameraOpen(true)}>
                 <Camera className="mr-2 h-4 w-4" /> Use Camera / कैमरे का उपयोग करें
             </Button>
-            
-            <div className="grid grid-cols-2 gap-4">
-               <div>
-                <Label htmlFor="price">Price / कीमत</Label>
-                <Input id="price" type="number" step="0.01" {...form.register('price')} />
-                {form.formState.errors.price && <p className="text-destructive text-sm mt-1">{form.formState.errors.price.message}</p>}
-              </div>
-              <div>
-                <Label htmlFor="quantity">Quantity / मात्रा</Label>
-                <Input id="quantity" type="number" {...form.register('quantity')} />
-                {form.formState.errors.quantity && <p className="text-destructive text-sm mt-1">{form.formState.errors.quantity.message}</p>}
-              </div>
-            </div>
+
           </div>
           <div className="space-y-4">
             {isGenerating ? (
@@ -201,6 +194,23 @@ export default function AddProductPage() {
                   <Input id="category" {...form.register('category')} />
                   {form.formState.errors.category && <p className="text-destructive text-sm mt-1">{form.formState.errors.category.message}</p>}
                 </div>
+                 <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="price">Sale Price / बिक्री मूल्य</Label>
+                    <Input id="price" type="number" step="0.01" {...form.register('price')} />
+                    {form.formState.errors.price && <p className="text-destructive text-sm mt-1">{form.formState.errors.price.message}</p>}
+                  </div>
+                   <div>
+                    <Label htmlFor="originalPrice">Original Price (Optional) / मूल मूल्य (वैकल्पिक)</Label>
+                    <Input id="originalPrice" type="number" step="0.01" {...form.register('originalPrice')} />
+                    {form.formState.errors.originalPrice && <p className="text-destructive text-sm mt-1">{form.formState.errors.originalPrice.message}</p>}
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="quantity">Quantity / मात्रा</Label>
+                  <Input id="quantity" type="number" {...form.register('quantity')} />
+                  {form.formState.errors.quantity && <p className="text-destructive text-sm mt-1">{form.formState.errors.quantity.message}</p>}
+                </div>
               </>
             )}
           </div>
@@ -215,5 +225,3 @@ export default function AddProductPage() {
     </form>
   );
 }
-
-    
