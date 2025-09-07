@@ -27,23 +27,24 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [authStatus, setAuthStatus] = useState<'pending' | 'authenticated' | 'unauthenticated'>('pending');
+  const [isClient, setIsClient] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
     const adminLoggedIn = sessionStorage.getItem('isAdminLoggedIn');
-    if (adminLoggedIn !== 'true') {
+    if (adminLoggedIn === 'true') {
+        setIsAdmin(true);
+    } else {
       if (pathname !== '/admin/login') {
          router.replace('/admin/login');
       }
-      setAuthStatus('unauthenticated');
-    } else {
-      setAuthStatus('authenticated');
     }
   }, [router, pathname]);
 
   const handleLogout = () => {
     sessionStorage.removeItem('isAdminLoggedIn');
-    setAuthStatus('unauthenticated');
+    setIsAdmin(false);
     router.replace('/admin/login');
   };
   
@@ -51,7 +52,7 @@ export default function AdminLayout({
     return <>{children}</>;
   }
 
-  if (authStatus === 'pending') {
+  if (!isClient) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin" />
@@ -59,8 +60,8 @@ export default function AdminLayout({
     )
   }
 
-  if (authStatus === 'unauthenticated') {
-    return null; // or a login component, but router.replace should handle it
+  if (!isAdmin) {
+    return null; // The useEffect above should handle the redirect.
   }
 
   return (
