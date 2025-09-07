@@ -16,9 +16,6 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const storage = getStorage(app, {
-    maxUploadRetryTime: 600000, // 10 minutes
-    maxOperationRetryTime: 600000 // 10 minutes
-});
+const storage = getStorage(app);
 
 export { app, storage };

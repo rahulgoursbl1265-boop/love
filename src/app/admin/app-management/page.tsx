@@ -78,12 +78,8 @@ export default function AppManagementPage() {
     uploadTask.on(
       'state_changed',
       (snapshot: UploadTaskSnapshot) => {
-        switch (snapshot.state) {
-            case 'running':
-                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                setUploadProgress(progress);
-                break;
-        }
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadProgress(progress);
       },
       (error) => {
         console.error('Upload failed:', error);

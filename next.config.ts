@@ -24,10 +24,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverActions: {
-    bodySizeLimit: '100mb', // Increased body size limit for large files
-    maxDuration: 300, // Increased to 5 minutes
-  }
 };
 
 export default nextConfig;
