@@ -12,7 +12,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Home, ShoppingBag, CreditCard, Package2, LogOut } from 'lucide-react';
+import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
 import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
@@ -80,6 +80,14 @@ export default function AdminLayout({
                 <Link href="/admin/payments">
                   <CreditCard />
                   Payments
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/admin/app-management'}>
+                <Link href="/admin/app-management">
+                  <Smartphone />
+                  App Management
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
