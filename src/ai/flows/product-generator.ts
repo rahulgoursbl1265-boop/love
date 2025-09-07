@@ -11,13 +11,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-// A simple authorization check. In a real app, this would be more robust.
-function isAuthorized(): boolean {
-    // For now, we'll just return true, but this is where you'd put
-    // real auth logic, e.g., checking for an admin role from a session.
-    return true; 
-}
-
 // Input schema: expects a base64 encoded image data URI
 const ProductGeneratorInputSchema = z.object({
   photoDataUri: z.string().describe(
@@ -46,9 +39,6 @@ const ProductTextDetailsSchema = z.object({
 
 // The main exported function that clients will call
 export async function generateProductDetails(input: ProductGeneratorInput): Promise<ProductGeneratorOutput> {
-  if (!isAuthorized()) {
-      throw new Error("Unauthorized: You don't have permission to perform this action.");
-  }
   return productGeneratorFlow(input);
 }
 
