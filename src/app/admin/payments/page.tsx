@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,9 +14,19 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { CreditAccount } from '@/types';
 import { getCreditAccounts } from '@/lib/products';
+import { Button } from '@/components/ui/button';
+import { MoreHorizontal } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import ManageCreditDialog from '@/components/admin/ManageCreditDialog';
+
 
 export default function PaymentsPage() {
-  // Mock data for demonstration
   const upiTransactions = [
     { id: 'txn_1', amount: 299.99, status: 'Success', date: '2023-10-26' },
     { id: 'txn_2', amount: 49.99, status: 'Success', date: '2023-10-25' },
@@ -23,24 +34,37 @@ export default function PaymentsPage() {
   ];
 
   const [accounts, setAccounts] = useState<CreditAccount[]>([]);
+  const [selectedAccount, setSelectedAccount] = useState<CreditAccount | null>(null);
+  const [isManageDialogOpen, setIsManageDialogOpen] = useState(false);
+
+  const fetchAccounts = () => {
+    setAccounts(getCreditAccounts());
+  };
 
   useEffect(() => {
-    // In a real app, this would be a fetch call.
-    // For now, we'll re-fetch from our mock data source to see updates.
-    const fetchAccounts = () => {
-        setAccounts(getCreditAccounts());
-    };
-    
     fetchAccounts();
-
-    // Listen for custom event to refetch data
     const refetchData = () => fetchAccounts();
     window.addEventListener('credit-update', refetchData);
-
     return () => {
-        window.removeEventListener('credit-update', refetchData);
+      window.removeEventListener('credit-update', refetchData);
     };
   }, []);
+
+  const openWhatsApp = (mobile: string) => {
+    // Assuming mobile number is 10 digits and country code is +91
+    const whatsappUrl = `https://wa.me/91${mobile}?text=${encodeURIComponent('Gentle reminder: Your credit payment is due.')}`;
+    window.open(whatsappUrl, '_blank');
+  };
+
+  const handleManageClick = (account: CreditAccount) => {
+    setSelectedAccount(account);
+    setIsManageDialogOpen(true);
+  };
+  
+  const handleAccountUpdate = () => {
+    fetchAccounts();
+    window.dispatchEvent(new Event('credit-update'));
+  }
 
   return (
     <div>
@@ -95,6 +119,10 @@ export default function PaymentsPage() {
                     <TableHead>User</TableHead>
                     <TableHead>Balance</TableHead>
                     <TableHead>Limit</TableHead>
+                    <TableHead>Mobile</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -103,6 +131,22 @@ export default function PaymentsPage() {
                       <TableCell>{acc.name}</TableCell>
                       <TableCell>${acc.balance.toFixed(2)}</TableCell>
                       <TableCell>${acc.limit.toFixed(2)}</TableCell>
+                      <TableCell>{acc.mobile}</TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Toggle menu</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={() => handleManageClick(acc)}>Manage</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openWhatsApp(acc.mobile)}>WhatsApp</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -111,6 +155,14 @@ export default function PaymentsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      {selectedAccount && (
+        <ManageCreditDialog 
+            isOpen={isManageDialogOpen} 
+            onOpenChange={setIsManageDialogOpen} 
+            account={selectedAccount}
+            onAccountUpdate={handleAccountUpdate}
+        />
+      )}
     </div>
   );
 }

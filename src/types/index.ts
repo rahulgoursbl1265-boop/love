@@ -24,4 +24,5 @@ export interface CreditAccount {
   name: string;
   balance: number;
   limit: number;
+  mobile: string;
 }

@@ -104,9 +104,9 @@ const products: Product[] = [
 ];
 
 const creditAccounts: CreditAccount[] = [
-    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0 },
-    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0 },
-    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0 },
+    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0, mobile: '9876543210' },
+    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0, mobile: '9876543211' },
+    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0, mobile: '9876543212' },
 ];
 
 export function getProducts() {
@@ -131,6 +131,15 @@ export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'revi
 
 export function getCreditAccounts() {
     return creditAccounts;
+}
+
+export function updateCreditAccount(accountData: CreditAccount) {
+    const accountIndex = creditAccounts.findIndex(acc => acc.id === accountData.id);
+    if (accountIndex !== -1) {
+        creditAccounts[accountIndex] = accountData;
+        return true;
+    }
+    return false;
 }
 
 export function updateCreditAccountBalance(userId: string, amount: number) {
