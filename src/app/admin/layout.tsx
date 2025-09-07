@@ -12,7 +12,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone, Loader2 } from 'lucide-react';
+import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone, Banknote, Users } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
 import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
@@ -52,15 +52,12 @@ export default function AdminLayout({
     return <>{children}</>;
   }
 
-  if (!isClient) {
-    // Show a loading state or nothing while determining auth state on the client
-    return null;
-  }
-
-  if (!isAdmin) {
-    // This will be true initially before useEffect runs, and if login check fails.
-    // The useEffect will redirect if necessary.
-    return null; 
+   if (!isClient || !isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
   }
 
   return (
@@ -90,11 +87,19 @@ export default function AdminLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
+             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={pathname === '/admin/payments'}>
                 <Link href="/admin/payments">
-                  <CreditCard />
-                  Payments
+                  <Banknote />
+                  UPI Payments
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === '/admin/credit'}>
+                <Link href="/admin/credit">
+                  <Users />
+                  Credit Accounts
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
