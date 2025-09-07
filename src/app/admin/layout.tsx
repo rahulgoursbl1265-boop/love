@@ -12,7 +12,7 @@ import {
   SidebarInset,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone } from 'lucide-react';
+import { Home, ShoppingBag, CreditCard, Package2, LogOut, Smartphone, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import OrderNotifier from '@/components/admin/OrderNotifier';
 import CreditRequestNotifier from '@/components/admin/CreditRequestNotifier';
@@ -27,25 +27,40 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [authStatus, setAuthStatus] = useState<'pending' | 'authenticated' | 'unauthenticated'>('pending');
 
   useEffect(() => {
     const adminLoggedIn = sessionStorage.getItem('isAdminLoggedIn');
     if (adminLoggedIn !== 'true') {
-      router.replace('/admin/login');
+      if (pathname !== '/admin/login') {
+         router.replace('/admin/login');
+      }
+      setAuthStatus('unauthenticated');
     } else {
-      setIsAdmin(true);
+      setAuthStatus('authenticated');
     }
   }, [router, pathname]);
 
   const handleLogout = () => {
     sessionStorage.removeItem('isAdminLoggedIn');
+    setAuthStatus('unauthenticated');
     router.replace('/admin/login');
   };
   
-  // Don't render layout for login page or if not admin
-  if (pathname === '/admin/login' || !isAdmin) {
+  if (pathname === '/admin/login') {
     return <>{children}</>;
+  }
+
+  if (authStatus === 'pending') {
+    return (
+        <div className="flex h-screen w-full items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    )
+  }
+
+  if (authStatus === 'unauthenticated') {
+    return null; // or a login component, but router.replace should handle it
   }
 
   return (
