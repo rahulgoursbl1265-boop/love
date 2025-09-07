@@ -30,6 +30,13 @@ const ProductGeneratorOutputSchema = z.object({
 });
 export type ProductGeneratorOutput = z.infer<typeof ProductGeneratorOutputSchema>;
 
+// Schema for the text-only generation part
+const ProductTextDetailsSchema = z.object({
+    name: z.string().describe('A catchy and descriptive name for the product.'),
+    description: z.string().describe('A compelling and detailed sales description for the product.'),
+    category: z.string().describe('A suitable e-commerce category for the product (e.g., "Home Decor", "Electronics").'),
+});
+
 // The main exported function that clients will call
 export async function generateProductDetails(input: ProductGeneratorInput): Promise<ProductGeneratorOutput> {
   return productGeneratorFlow(input);
@@ -43,49 +50,66 @@ const productGeneratorFlow = ai.defineFlow(
     outputSchema: ProductGeneratorOutputSchema,
   },
   async (input) => {
-    // Call the Gemini model with the image and text prompt
-    const { text, media } = await ai.generate({
-      model: 'googleai/gemini-2.5-flash-image-preview', // Use the image-to-image model
-      prompt: [
-        { media: { url: input.photoDataUri } },
-        {
-          text: `You are an expert e-commerce merchandiser.
-          Analyze the product in this image and generate the following:
-          1. A catchy and descriptive product name.
-          2. A compelling sales description.
-          3. A suitable e-commerce category.
-          4. A new version of the image with a completely transparent background.
-          
-          Provide the name, description, and category as text, and the new image as an image output.`,
+    // Run text and image generation in parallel
+    const [textPromise, imagePromise] = await Promise.allSettled([
+      // Text generation call
+      ai.generate({
+        model: 'googleai/gemini-2.5-flash',
+        prompt: [
+          { media: { url: input.photoDataUri } },
+          {
+            text: `You are an expert e-commerce merchandiser.
+            Analyze the product in this image and generate the following:
+            1. A catchy and descriptive product name.
+            2. A compelling sales description.
+            3. A suitable e-commerce category.`,
+          },
+        ],
+        output: {
+            schema: ProductTextDetailsSchema,
+        }
+      }),
+      // Image generation call (background removal)
+      ai.generate({
+        model: 'googleai/gemini-2.5-flash-image-preview',
+        prompt: [
+          { media: { url: input.photoDataUri } },
+          { text: 'Generate a new version of the image with a completely transparent background.' },
+        ],
+        config: {
+          responseModalities: ['IMAGE'],
         },
-      ],
-      config: {
-        // We expect both text (for details) and an image (for the background removal) in the response
-        responseModalities: ['TEXT', 'IMAGE'],
-      },
-    });
+      }),
+    ]);
 
-    if (!media || !media.url || !text) {
-        throw new Error('Failed to generate product details from the image.');
+    // Handle results
+    if (textPromise.status === 'rejected') {
+      console.error('Text generation failed:', textPromise.reason);
+      throw new Error('Failed to generate product text details.');
+    }
+    if (imagePromise.status === 'rejected') {
+        console.error('Image generation failed:', imagePromise.reason);
+        throw new Error('Failed to remove product image background.');
     }
 
-    // Since the model doesn't return structured JSON directly in this mode,
-    // we need to parse the text output.
-    const textOutput = text;
-    const lines = textOutput.split('\n').filter(line => line.trim() !== '');
+    const textResult = textPromise.value;
+    const imageResult = imagePromise.value;
     
-    // A simple parser assuming the model follows instructions and returns details line-by-line
-    // In a real-world scenario, you might want a more robust parsing strategy.
-    const name = lines.find(l => l.match(/^\d\.\s*Name:|Name:/i))?.replace(/^\d\.\s*Name:|Name:/i, '').trim() || 'Generated Product';
-    const description = lines.find(l => l.match(/^\d\.\s*Description:|Description:/i))?.replace(/^\d\.\s*Description:|Description:/i, '').trim() || 'Generated Description';
-    const category = lines.find(l => l.match(/^\d\.\s*Category:|Category:/i))?.replace(/^\d\.\s*Category:|Category:/i, '').trim() || 'Uncategorized';
-
+    if (!textResult.output) {
+      throw new Error('Could not extract product details from text response.');
+    }
+     if (!imageResult.media || !imageResult.media.url) {
+        throw new Error('Could not extract background-removed image from response.');
+    }
+    
+    const { name, description, category } = textResult.output;
+    const imageDataUri = imageResult.media.url;
 
     return {
       name,
       description,
       category,
-      imageDataUri: media.url,
+      imageDataUri,
     };
   }
 );
