@@ -14,6 +14,8 @@ import { UploadCloud, Smartphone, Download, Loader2, CheckCircle, File } from 'l
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
+export const maxDuration = 300; // 5 minutes
+
 export default function AppManagementPage() {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
