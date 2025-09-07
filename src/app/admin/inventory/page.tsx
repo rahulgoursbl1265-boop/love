@@ -27,6 +27,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+
 
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -37,21 +49,19 @@ export default function InventoryPage() {
   }, []);
 
   const handleDelete = (productId: string) => {
-    if (confirm('Are you sure you want to delete this product? / क्या आप वाकई इस उत्पाद को हटाना चाहते हैं?')) {
-      const success = deleteProduct(productId);
-      if (success) {
-        setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
-        toast({
-          title: 'Product Deleted / उत्पाद हटा दिया गया',
-          description: 'The product has been successfully removed from the inventory. / उत्पाद को इन्वेंट्री से सफलतापूर्वक हटा दिया गया है।',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Error / त्रुटि',
-          description: 'Failed to delete the product. / उत्पाद को हटाने में विफल।',
-        });
-      }
+    const success = deleteProduct(productId);
+    if (success) {
+      setProducts(prevProducts => prevProducts.filter(p => p.id !== productId));
+      toast({
+        title: 'Product Deleted / उत्पाद हटा दिया गया',
+        description: 'The product has been successfully removed from the inventory. / उत्पाद को इन्वेंट्री से सफलतापूर्वक हटा दिया गया है।',
+      });
+    } else {
+      toast({
+        variant: 'destructive',
+        title: 'Error / त्रुटि',
+        description: 'Failed to delete the product. / उत्पाद को हटाने में विफल।',
+      });
     }
   };
 
@@ -96,24 +106,40 @@ export default function InventoryPage() {
               ₹{product.price.toFixed(2)}
             </TableCell>
             <TableCell>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button aria-haspopup="true" size="icon" variant="ghost">
-                    <MoreHorizontal className="h-4 w-4" />
-                    <span className="sr-only">Toggle menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Actions / क्रियाएँ</DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
-                    <Link href={`/product/${product.id}/edit`}>Edit / संपादित करें</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleDelete(product.id)} className="text-destructive">
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete / हटाएं
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <AlertDialog>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button aria-haspopup="true" size="icon" variant="ghost">
+                      <MoreHorizontal className="h-4 w-4" />
+                      <span className="sr-only">Toggle menu</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Actions / क्रियाएँ</DropdownMenuLabel>
+                    <DropdownMenuItem asChild>
+                      <Link href={`/admin/inventory/edit/${product.id}`}>Edit / संपादित करें</Link>
+                    </DropdownMenuItem>
+                    <AlertDialogTrigger asChild>
+                       <DropdownMenuItem className="text-destructive" onSelect={(e) => e.preventDefault()}>
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete / हटाएं
+                      </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                 <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure? / क्या आप पूरी तरह निश्चित हैं?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete the product from your inventory. / यह क्रिया पूर्ववत नहीं की जा सकती। यह उत्पाद को आपकी इन्वेंट्री से स्थायी रूप से हटा देगा।
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel / रद्द करें</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => handleDelete(product.id)}>Continue / जारी रखें</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+              </AlertDialog>
             </TableCell>
           </TableRow>
         ))}

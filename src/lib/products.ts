@@ -121,13 +121,22 @@ export function getProductById(id: string) {
 
 export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'reviews'>) {
   const newProduct: Product = {
-    id: `prod_${String(products.length + 1).padStart(3, '0')}`,
+    id: `prod_${String(products.length + 1 + Math.random()).padStart(3, '0')}`,
     ...newProductData,
     rating: 0, // New products start with 0 rating
     reviews: [], // New products start with no reviews
   };
   products.unshift(newProduct); // Add to the beginning of the array
   return newProduct;
+}
+
+export function updateProduct(productData: Product) {
+  const productIndex = products.findIndex(p => p.id === productData.id);
+  if (productIndex !== -1) {
+    products[productIndex] = productData;
+    return true;
+  }
+  return false;
 }
 
 export function deleteProduct(id: string) {
