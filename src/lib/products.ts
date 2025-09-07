@@ -1,7 +1,8 @@
+
 import type { Product, CreditAccount } from '@/types';
 
 // In-memory data store. In a real application, this would be a database.
-let products: Product[] = [
+const initialProducts: Product[] = [
   {
     id: 'prod_001',
     name: 'Elegant Ceramic Vase',
@@ -101,95 +102,136 @@ let products: Product[] = [
   }
 ];
 
-
-let creditAccounts: CreditAccount[] = [
+const initialCreditAccounts: CreditAccount[] = [
     { id: 'user_1', name: 'Alice', balance: 1500.00, limit: 5000.00, mobile: '9876543210', pin: '123456' },
     { id: 'user_2', name: 'Bob', balance: 320.50, limit: 2000.00, mobile: '8765432109', pin: '654321' },
     { id: 'user_3', name: 'Charlie', balance: 4800.75, limit: 10000.00, mobile: '7654321098', pin: '112233' },
 ];
 
-// Product Functions
-export function getProducts() {
-  return products;
+
+const isServer = typeof window === 'undefined';
+
+function getStoredData<T>(key: string, initialData: T[]): T[] {
+    if (isServer) {
+        return initialData;
+    }
+    try {
+        const storedValue = localStorage.getItem(key);
+        if (storedValue) {
+            return JSON.parse(storedValue);
+        }
+        localStorage.setItem(key, JSON.stringify(initialData));
+        return initialData;
+    } catch (error) {
+        console.error(`Error reading from localStorage key “${key}”:`, error);
+        return initialData;
+    }
 }
 
-export function getProductById(id: string) {
+function setStoredData<T>(key: string, data: T[]): void {
+    if (isServer) return;
+    try {
+        localStorage.setItem(key, JSON.stringify(data));
+    } catch (error) {
+        console.error(`Error writing to localStorage key “${key}”:`, error);
+    }
+}
+
+// Product Functions
+export function getProducts(): Product[] {
+  return getStoredData('products', initialProducts);
+}
+
+export function getProductById(id: string): Product | undefined {
+  const products = getProducts();
   return products.find((p) => p.id === id);
 }
 
-export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'reviews'>) {
+export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'reviews'>): Product {
+  const products = getProducts();
   const newProduct: Product = {
-    id: `prod_${String(new Date().getTime()).slice(-6)}`, // More unique ID
+    id: `prod_${String(new Date().getTime()).slice(-6)}`,
     ...newProductData,
     rating: 0, 
     reviews: [],
   };
-  products.unshift(newProduct);
+  const updatedProducts = [newProduct, ...products];
+  setStoredData('products', updatedProducts);
   return newProduct;
 }
 
-export function updateProduct(productData: Product) {
+export function updateProduct(productData: Product): boolean {
+  let products = getProducts();
   const productIndex = products.findIndex(p => p.id === productData.id);
   if (productIndex !== -1) {
     products[productIndex] = productData;
+    setStoredData('products', products);
     return true;
   }
   return false;
 }
 
-export function deleteProduct(id: string) {
-  const productIndex = products.findIndex(p => p.id === id);
-  if (productIndex > -1) {
-    products.splice(productIndex, 1);
-    return true;
+export function deleteProduct(id: string): boolean {
+  let products = getProducts();
+  const updatedProducts = products.filter(p => p.id !== id);
+  if (products.length !== updatedProducts.length) {
+      setStoredData('products', updatedProducts);
+      return true;
   }
   return false;
 }
 
 // Credit Account (User) Functions
-export function getCreditAccounts() {
-    return creditAccounts;
+export function getCreditAccounts(): CreditAccount[] {
+    return getStoredData('creditAccounts', initialCreditAccounts);
 }
 
 export function isUserRegistered(mobile: string): boolean {
-    return creditAccounts.some(acc => acc.mobile === mobile);
+    const accounts = getCreditAccounts();
+    return accounts.some(acc => acc.mobile === mobile);
 }
 
 export function findUserByCredentials(mobile: string, pin: string): CreditAccount | undefined {
-    return creditAccounts.find(acc => acc.mobile === mobile && acc.pin === pin);
+    const accounts = getCreditAccounts();
+    return accounts.find(acc => acc.mobile === mobile && acc.pin === pin);
 }
 
 
-export function addCreditAccount(accountData: Omit<CreditAccount, 'id' | 'balance' | 'limit'>) {
+export function addCreditAccount(accountData: Omit<CreditAccount, 'id' | 'balance' | 'limit'>): CreditAccount {
+    const accounts = getCreditAccounts();
     const newAccount: CreditAccount = {
         id: `user_${String(new Date().getTime()).slice(-6)}`,
         balance: 0,
         limit: 1000, // Default credit limit
         ...accountData,
     };
-    creditAccounts.push(newAccount);
+    const updatedAccounts = [...accounts, newAccount];
+    setStoredData('creditAccounts', updatedAccounts);
     return newAccount;
 }
 
-export function updateCreditAccount(accountData: CreditAccount) {
-    const accountIndex = creditAccounts.findIndex(acc => acc.id === accountData.id);
+export function updateCreditAccount(accountData: CreditAccount): boolean {
+    let accounts = getCreditAccounts();
+    const accountIndex = accounts.findIndex(acc => acc.id === accountData.id);
     if (accountIndex !== -1) {
-        creditAccounts[accountIndex] = accountData;
+        accounts[accountIndex] = accountData;
+        setStoredData('creditAccounts', accounts);
         return true;
     }
     return false;
 }
 
-export function updateCreditAccountBalance(userId: string, amount: number) {
-    const account = creditAccounts.find(acc => acc.id === userId);
-    if (account) {
-        // Check if the purchase exceeds the credit limit
+export function updateCreditAccountBalance(userId: string, amount: number): boolean {
+    let accounts = getCreditAccounts();
+    const accountIndex = accounts.findIndex(acc => acc.id === userId);
+    if (accountIndex !== -1) {
+        const account = accounts[accountIndex];
         if (account.balance + amount > account.limit) {
             console.warn(`Purchase for user ${userId} exceeds credit limit.`);
-            return false; // Or handle this case as needed
+            return false;
         }
-        account.balance += amount; // We should be increasing the balance (debt)
-        console.log(`Updated balance for ${account.name}: ${account.balance}`);
+        account.balance += amount;
+        setStoredData('creditAccounts', accounts);
         return true;
     }
     return false;
