@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import type { CreditAccount } from '@/types';
 import { updateCreditAccount } from '@/lib/products';
+import { Separator } from '../ui/separator';
 
 interface ManageCreditDialogProps {
   isOpen: boolean;
@@ -33,15 +34,17 @@ export default function ManageCreditDialog({
   const { toast } = useToast();
   const [balance, setBalance] = useState(account.balance);
   const [limit, setLimit] = useState(account.limit);
+  const [currentAccount, setCurrentAccount] = useState(account);
 
   useEffect(() => {
     setBalance(account.balance);
     setLimit(account.limit);
+    setCurrentAccount(account);
   }, [account]);
 
   const handleSave = () => {
     const updatedAccount = {
-      ...account,
+      ...currentAccount,
       balance: Number(balance),
       limit: Number(limit),
     };
@@ -63,6 +66,31 @@ export default function ManageCreditDialog({
       });
     }
   };
+
+  const handleResetPin = () => {
+    const newPin = Math.floor(100000 + Math.random() * 900000).toString();
+    const updatedAccount = {
+        ...currentAccount,
+        pin: newPin,
+    };
+    const success = updateCreditAccount(updatedAccount);
+    if(success) {
+        setCurrentAccount(updatedAccount);
+        toast({
+            title: 'PIN Reset Successfully!',
+            description: `New PIN for ${account.name} is ${newPin}.`,
+            duration: 10000,
+        });
+        onAccountUpdate();
+    } else {
+         toast({
+            variant: 'destructive',
+            title: 'PIN Reset Failed',
+            description: 'Could not reset the PIN for the account.',
+        });
+    }
+  };
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -98,6 +126,14 @@ export default function ManageCreditDialog({
               className="col-span-3"
             />
           </div>
+           <Separator className="my-2" />
+            <div>
+                 <Label>Security</Label>
+                 <div className='flex justify-between items-center mt-2'>
+                    <p className='text-sm text-muted-foreground'>Reset the user's 6-digit login PIN.</p>
+                    <Button variant="destructive" onClick={handleResetPin}>Reset PIN</Button>
+                 </div>
+            </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>

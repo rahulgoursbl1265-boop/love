@@ -25,4 +25,5 @@ export interface CreditAccount {
   balance: number;
   limit: number;
   mobile: string;
+  pin: string;
 }

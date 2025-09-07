@@ -104,9 +104,9 @@ const products: Product[] = [
 ];
 
 const creditAccounts: CreditAccount[] = [
-    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0, mobile: '9876543210' },
-    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0, mobile: '9876543211' },
-    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0, mobile: '9876543212' },
+    { id: 'user_1', name: 'Alice', balance: 500.0, limit: 1000.0, mobile: '9876543210', pin: '123456' },
+    { id: 'user_2', name: 'Bob', balance: 250.5, limit: 500.0, mobile: '9876543211', pin: '654321' },
+    { id: 'user_3', name: 'Charlie', balance: 0.0, limit: 2000.0, mobile: '9876543212', pin: '112233' },
 ];
 
 export function getProducts() {
