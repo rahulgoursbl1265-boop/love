@@ -1,3 +1,4 @@
+
 import type { Product } from '@/types';
 
 const products: Product[] = [
@@ -100,4 +101,15 @@ export function getProducts() {
 
 export function getProductById(id: string) {
   return products.find((p) => p.id === id);
+}
+
+export function addProduct(newProductData: Omit<Product, 'id' | 'rating' | 'reviews'>) {
+  const newProduct: Product = {
+    id: `prod_${String(products.length + 1).padStart(3, '0')}`,
+    ...newProductData,
+    rating: 0, // New products start with 0 rating
+    reviews: [], // New products start with no reviews
+  };
+  products.unshift(newProduct); // Add to the beginning of the array
+  return newProduct;
 }

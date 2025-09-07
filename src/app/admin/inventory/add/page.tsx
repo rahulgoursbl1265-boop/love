@@ -16,6 +16,7 @@ import { Loader2, UploadCloud, Wand2 } from 'lucide-react';
 import Image from 'next/image';
 import { generateProductDetails } from '@/ai/flows/product-generator';
 import { Skeleton } from '@/components/ui/skeleton';
+import { addProduct } from '@/lib/products';
 
 export const maxDuration = 60; // 1 minute
 
@@ -88,8 +89,15 @@ export default function AddProductPage() {
   };
 
   const onSubmit = (data: ProductFormValues) => {
-    console.log('Product submitted', data);
-    // Here you would typically save the product to your database
+    addProduct({
+      name: data.name,
+      description: data.description,
+      category: data.category,
+      price: data.price,
+      // For now, we'll use the uploaded image. A real app might handle multiple images.
+      images: data.imageDataUri ? [data.imageDataUri] : ['https://placehold.co/600x600/EEE/31343C?text=No%20Image'],
+    });
+
     toast({
       title: 'Product Added!',
       description: `${data.name} has been added to the inventory.`,
